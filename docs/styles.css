@@ -1,5 +1,5 @@
 :root{
-  --paper:#ffffff; --paper2:#D6EBF9; --card:#ffffff; --ink:#22262B; --stone:#5f6a74; --line:#c3d9ea;
+  --paper:#ffffff; --paper2:#1F6FEB; --card:#ffffff; --ink:#22262B; --stone:#5f6a74; --line:#dde3ea;
   --coral:#D9644C; --accent:#b94d38; --coral-soft:#f7e3da; --teal:#2f6f69; --teal-soft:#e3efe9; --gold:#a8812c; --gold-soft:#f5ecd4;
   --plum:#b94d38; --plum-soft:#f7e3da; --rose:#b94d38; --rose-soft:#f7e3da; --blue:#22262B; --lime:#22262B;
   --rainbow:var(--coral);
@@ -474,5 +474,29 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 /* 明るいブルー基調：墨ボタンの文字は白 */
 .btn.cta,.btn.coral,.segs button.on,.chip.on,.svc button.on{color:#fff}
 .chip.on svg.pict{color:#fff}
-.formwrap::before{background:#c4e0f5}
+.formwrap::before{background:#1F6FEB}
 .t-c:nth-of-type(odd){background:var(--paper2)!important}
+/* ===== 青（#1F6FEB）：青地の上は白文字 ===== */
+.lp.band{background:#1F6FEB;color:#fff}
+.lp.band .eyebrow,.lp.band .accent,.lp.band .statement,.lp.band h1,.lp.band h2,.lp.band h3,.lp.band .lines{color:#fff}
+.lp.band>.lp2>div>h3,.lp.band>h3{color:#fff}
+.lp.band aside{color:rgba(255,255,255,.82)}
+.lp.band .rule{border-top-color:rgba(255,255,255,.45)}
+.lp.band .tile,.lp.band .certificate,.lp.band .hub,.lp.band .network,.lp.band .roadmap li{color:var(--ink)}
+.lp.band .tile h3,.lp.band .certificate h3,.lp.band .hub strong{color:var(--ink)}
+.lp.band .connector{color:#fff}
+.lp.band .lp .tile small{color:var(--accent)}
+.rail a.active,.tabbar a.active{background:#1F6FEB;color:#fff}
+.rail a.active svg.i,.tabbar a.active svg.i{stroke:#fff!important}
+.lpnav button:hover{background:#1F6FEB;color:#fff}
+.t-c:nth-of-type(odd){background:#1F6FEB!important;color:#fff!important;border-color:#1F6FEB!important}
+.t-c:nth-of-type(odd) .k,.t-c:nth-of-type(odd) .small.muted,.t-c:nth-of-type(odd) .go{color:#fff!important}
+.t-c:nth-of-type(odd) .go svg.i{stroke:#fff}
+.minimosaic{background:#1F6FEB!important}
+.minimosaic::after{border-color:#1F6FEB}
+.headpict::before{background:#fff!important;border:6px solid #1F6FEB}
+.note{background:#1F6FEB;color:#fff;border-left-color:var(--coral)}
+.note a{color:#fff}
+.amounts button.on{background:#1F6FEB;border-color:#1F6FEB;color:#fff}
+.pet .mono{background:#1F6FEB;color:#fff;border-color:#1F6FEB}
+.pet.past .mono{background:#e9edf2;color:var(--stone);border-color:var(--line)}
