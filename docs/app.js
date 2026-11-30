@@ -181,33 +181,72 @@ async function openTerms() {
   });
 }
 
+const SCENES = [
+  { k: '入院・手術', ic: '04', who: '病院', ask: '緊急連絡、治療方針の相談、支払い、退院時の引取り', we: '24時間の連絡窓口、入退院の付き添い・手続き、意思表示の記録を医療機関へ伝達', pay: '病院（受け入れ拒否と未収金・退院調整の負担を減らすため）' },
+  { k: '施設入所', ic: '03', who: '介護施設・グループホーム・障害者施設', ask: '緊急連絡、退所・死亡時の引取り、遺品', we: '緊急連絡、入退所の手続き、死後事務（契約に基づく）', pay: '施設（空床を埋め、職員の事務負担を減らすため）' },
+  { k: '賃貸入居', ic: '20', who: '家主・管理会社', ask: '家賃の支払い、孤独死時の対応、残置物', we: '見守り、緊急連絡、残置物の整理と解約手続き。家賃は保険で補填', pay: '家主・管理会社（空室の解消と事故物件化の防止のため）' },
+  { k: '就職・入社', ic: '23', who: '雇用主', ask: '身元の確認、緊急連絡先、損害時の補填', we: '本人確認証明書、緊急連絡先の代わり、在職中の入院・生活支援', pay: '雇用主（福利厚生。採用の幅と定着のため）' },
+  { k: '進学・留学', ic: '23', who: '学校・寮', ask: '緊急連絡、学費・寮費の支払い', we: '緊急連絡、生活の立ち上げ支援、寮・住居の手続き', pay: '学校・自治体・支援団体' },
+  { k: '在留・外国人雇用', ic: '19', who: '受入れ企業・登録支援機関', ask: '生活の立ち上げ、住居・通信の契約、緊急時の対応', we: '多言語の連絡窓口、住居・行政手続きの支援、入院時の付き添い', pay: '受入れ企業（人材の確保と定着のため）' },
+  { k: '死亡・死後', ic: '16', who: '病院・施設・家主・自治体', ask: '遺体の引取り、葬儀・納骨、解約、ペット', we: '死後事務（葬儀・納骨・遺品整理・解約）、ペットの余生', pay: '死後事務契約（本人の遺産・保険金、または福利厚生）' },
+];
+const PEOPLE = [
+  { k: '高齢者', ic: '03', why: '家族が遠方・高齢。入院・入所で保証人を求められる', sys: '終身サポート事業者ガイドライン、成年後見、日常生活自立支援事業', we: '緊急連絡・入退院支援・死後事務。後見へのつなぎ' },
+  { k: '若年・単身', ic: '05', why: '親と疎遠・親が高齢。急な入院や賃貸で困る', sys: '専用の制度はほぼない', we: '入社時の福利厚生として登録。緊急連絡先の代わり' },
+  { k: '外国人', ic: '19', why: '国内に親族がいない。言語の壁', sys: '登録支援機関、自治体の外国人相談窓口', we: '受入れ企業の負担で登録。多言語の連絡窓口' },
+  { k: '障害のある人', ic: '09', why: '親亡きあとの住まいと手続き', sys: '相談支援事業所、成年後見、居住支援', we: '親が元気なうちの登録。施設・賃貸での緊急連絡' },
+  { k: '施設を退所した人', ic: '05', why: '児童養護施設等の退所後、就職・賃貸で保証人がいない', sys: '身元保証人確保対策事業', we: '制度の期間後の連絡先。入院時の支援' },
+  { k: 'DV・虐待の被害者', ic: '22', why: '家族を連絡先にできない。所在を知られたくない', sys: '配偶者暴力相談支援センター、住民票の閲覧制限', we: '家族に代わる連絡先。所在情報は開示しない運用' },
+  { k: '刑務所を出所した人', ic: '23', why: '前歴を理由に保証人・住居を得にくい', sys: '法務省の身元保証制度（最長1年）、協力雇用主への奨励金', we: '制度の1年後の連絡先・生活支援。協力雇用主と連携' },
+  { k: '暴力団を離脱した人', ic: '09', why: '離脱後も一定期間は契約が難しい', sys: '警察・暴追センターの離脱支援、社会復帰対策協議会', we: '警察・暴追センターが離脱を確認した人に限り受ける' },
+  { k: 'LGBTQ・事実婚', ic: '18', why: 'パートナーが「家族」と扱われない場面がある', sys: '自治体のパートナーシップ制度', we: '本人が指名した人を連絡先・意思の伝達先として記録' },
+  { k: '生活が苦しい人', ic: '17', why: '住居・入院で保証人も費用もない', sys: '生活困窮者自立支援、居住支援法人', we: '本人¥0で登録。費用は家主・施設・自治体が負担' },
+];
+const PACKS = [
+  { k: '福利厚生', ic: '12', to: '企業・医療法人', what: '入社時健診＋本人確認証明書、緊急連絡先、入院時の支援、ペットの余生、死後事務', gain: '給与以外の「選ばれる理由」。定着と、採用できる人の幅' },
+  { k: '入院・入所', ic: '04', to: '病院・介護施設・障害者施設', what: '緊急連絡、入退院・入退所の手続き、意思表示の記録、死亡時の引取り、未払いの保険', gain: '受け入れ拒否を避ける。空床の解消と事務負担の軽減' },
+  { k: '賃貸', ic: '20', to: '家主・管理会社', what: '見守り、緊急連絡、残置物の整理、解約手続き、家賃の保険', gain: '空室の解消。事故物件化の防止' },
+  { k: '就労支援', ic: '23', to: '協力雇用主・支援団体・自治体', what: '公的制度の期間後の連絡先・生活支援、雇用主との連携', gain: '制度が切れた後も雇用を続けられる' },
+];
+const pick = (list, i, render) => `<div class="pick">${list.map((s, j) => `<button type="button" data-i="${j}" class="${j === i ? 'on' : ''}">${pict(s.ic, 0, 'sm')}<span>${esc(s.k)}</span></button>`).join('')}</div><div class="pickd">${render(list[i])}</div>`;
+const sceneD = (s) => `<dl class="kv"><dt>求める側</dt><dd>${esc(s.who)}</dd><dt>求められること</dt><dd>${esc(s.ask)}</dd><dt>115en.がすること</dt><dd>${esc(s.we)}</dd><dt>費用</dt><dd><b class="zero">本人 ¥0</b>　${esc(s.pay)}</dd></dl>`;
+const personD = (s) => `<dl class="kv"><dt>よくある事情</dt><dd>${esc(s.why)}</dd><dt>既存の制度</dt><dd>${esc(s.sys)}</dd><dt>115en.の役割</dt><dd>${esc(s.we)}</dd></dl>`;
+function bindPick(root, list, render) {
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('.pick button'); if (!b) return;
+    const i = Number(b.dataset.i);
+    root.querySelectorAll('.pick button').forEach((x) => x.classList.toggle('on', x === b));
+    root.querySelector('.pickd').innerHTML = render(list[i]);
+  });
+}
+
 function renderAuth(mode = 'register') {
   document.body.classList.add('guest');
   view.innerHTML = `
   <header class="lphead">
     <b class="lplogo">115<i>en.</i></b>
     <nav class="lpnav">
-      <button data-go="lp-phil">理念</button><button data-go="lp-found">医療・救急・介護</button><button data-go="lp-net">専門職</button>
-      <button data-go="lp-cert">証明書</button><button data-go="lp-fair">料金</button>
+      <button data-go="lp-how">仕組み</button><button data-go="lp-scene">場面</button><button data-go="lp-people">対象</button>
+      <button data-go="lp-fields">支援</button><button data-go="lp-cert">証明書</button>
     </nav>
-    <div class="row" style="gap:8px"><button class="btn sm ghost" data-login>ログイン</button><button class="btn sm cta" data-go="join">無料ではじめる</button></div>
+    <div class="row" style="gap:8px"><button class="btn sm ghost bizlink" data-go="lp-biz">法人・施設の方</button><button class="btn sm ghost" data-login>ログイン</button><button class="btn sm cta" data-go="join">無料ではじめる</button></div>
   </header>
   <section class="hero" id="join">
     <div class="stack" style="gap:0">
       <div class="eyebrow">QUESTION THE STANDARD.</div>
-      <h1 style="margin-top:18px">身元保証とは、<br>一体、何を保証するのでしょうか。</h1>
-      <h2 class="accent" style="margin:22px 0 20px">あなたの存在に、<br>保証人は必要ですか。</h2>
-      <p>社会が求める保証のために、なぜ個人がお金を払わなければならないのでしょうか。</p>
-      <p>年齢、国籍、障害、家族構成、これまでの人生。<br>私たちは、属性だけで人を判断しません。</p>
-      <p>医療・救急・介護を原点に、社会生活に必要な支援のあり方を再定義します。</p>
-      <div class="rule"><h3>人を保証するのではなく、<br>必要な対応を保証する。</h3></div>
-      <div class="rule"><h3>今は、登録するだけ。<br>必要になったら、すぐに。</h3></div>
+      <h1 style="margin-top:18px">保証人を求められたら、<br>まず、<span class="lplogo inl">115<i>en.</i></span>へ。</h1>
+      <div class="zeroband"><b>¥0</b><span>本人の費用はかかりません。<br>費用は、受け入れる側が負担する仕組み。</span></div>
+      <p>病院・施設・家主・企業が求める「身元保証」を、本人確認・緊急連絡・生活支援・死後事務に分けて引き受けます。年齢、国籍、家族構成、これまでの人生を問わず登録できます。</p>
+      <div class="scenebox" id="heroScene">
+        <div class="k">どの場面で求められましたか？</div>
+        ${pick(SCENES, 0, sceneD)}
+      </div>
       <div class="metrics speed">
-        <div><small class="k">REGISTER</small><b>¥0</b><small>基本登録・本人確認・基本証明書</small></div>
+        <div><small class="k">REGISTER</small><b>¥0</b><small>本人の登録・本人確認・基本証明書</small></div>
         <div><small class="k">CERTIFICATE</small><b>5<span>min</span></b><small>保証証明書の最短発行目標</small></div>
         <div><small class="k">RESPONSE</small><b>30<span>min</span></b><small>支援業務の着手目標</small></div>
       </div>
-      <p class="micro">240項目の生活支援 / 24時間オンライン申込<br>基本証明書は本人確認完了後に無料で発行。保証証明書は審査・契約成立後。時間は設計目標であり、到着・完了を約束するものではありません。</p>
+      <p class="micro">時間は設計目標であり、到着・完了を約束するものではありません。金銭の保証は提携する保険会社の商品で行います。</p>
     </div>
     <div class="formwrap"><div class="card">
       <div class="segs"><button type="button" data-m="register" class="${mode === 'register' ? 'on' : ''}">無料登録</button><button type="button" data-m="login" class="${mode === 'login' ? 'on' : ''}">ログイン</button></div>
@@ -240,21 +279,63 @@ function renderAuth(mode = 'register') {
     </div></div>
   </section>
 
-  <section class="lp band" id="lp-phil">
-    <div class="eyebrow">OUR PHILOSOPHY.</div>
+  <section class="lp band" id="lp-how">
+    <div class="eyebrow">HOW IT WORKS.</div>
+    <h1>本人は無料。<br>費用は、受け入れる側が。</h1>
+    <p>保証人を必要としているのは、受け入れる側。だから費用も、受け入れる側が負担する。お金の保証は保険会社へ、人の手が要る部分は115en.が引き受けます。</p>
+    <div class="how">
+      <div class="hnode"><small>PERSON</small><strong>本人</strong><span>無料で登録<br>本人確認・連絡先・意思</span><em>¥0</em></div>
+      <div class="harrow">→<small>QRで照会</small></div>
+      <div class="hnode core"><small>115en.</small><strong>確認・連絡・支援</strong><span>本人確認／24時間の緊急連絡<br>入退院・手続き／死後事務</span></div>
+      <div class="harrow">←<small>利用料</small></div>
+      <div class="hnode"><small>ACCEPTOR</small><strong>受け入れる側</strong><span>病院・施設・家主<br>企業・学校</span><em>費用負担</em></div>
+      <div class="hins"><small>INSURER</small><strong>保険会社</strong><span>未払い・原状回復・損害の補填（金銭の保証）</span></div>
+    </div>
+    <ol class="steps">
+      <li><b>01</b>受け入れる側が契約し、書類に登録用QRを入れる</li>
+      <li><b>02</b>本人がQRから無料登録（約5分）</li>
+      <li><b>03</b>受け入れる側が証明書を照会し、受け入れが決まる</li>
+      <li><b>04</b>入院・退去・死亡などのときに115en.が動く</li>
+    </ol>
+  </section>
+
+  <section class="lp" id="lp-scene">
+    <div class="eyebrow">EVERY SCENE.</div>
+    <h1>住む。働く。治す。<br>学ぶ。暮らす。亡くなる。</h1>
+    <p>身元保証を求められる場面は、この6つに集約できます。場面を選ぶと、求める側・115en.がすること・費用の負担者を表示します。</p>
+    <div class="scenebox wide" id="sceneBox">${pick(SCENES, 1, sceneD)}</div>
+  </section>
+
+  <section class="lp band" id="lp-people">
+    <div class="eyebrow">PEOPLE, NOT LABELS.</div>
+    <h1>保証人がいない理由は、<br>年齢ではない。</h1>
+    <p>頼れる人がいない、または頼れない事情がある。既存の制度は対象者ごとに縦割りで、期間も短い。115en.は制度を置き換えず、制度の前後と隙間をつなぎます。</p>
+    <div class="scenebox wide onband" id="peopleBox">${pick(PEOPLE, 0, personD)}</div>
+    <aside>現役の暴力団員・反社会的勢力に該当する方は対象外です。暴力団を離脱した方は、警察・暴力追放運動推進センターが離脱を確認した場合に限り受け付けます。犯罪歴は、それだけを理由にお断りしません。</aside>
+  </section>
+
+  <section class="lp" id="lp-biz">
+    <div class="eyebrow">FOR ORGANIZATIONS.</div>
     <div class="lp2">
       <div>
-        <h1>困っているのは、人。<br>変えるべきなのは、仕組み。</h1>
-        <p class="lines">家族がいない。<br>日本語が話せない。<br>身体に障害がある。<br>過去にさまざまな事情がある。</p>
+        <h1>受け入れる側の、<br>不安を引き受ける。</h1>
+        <p>保証人がいないことだけを理由に入院・入所を拒むことは、医師法19条等に抵触します（厚生労働省通知）。断る代わりに、115en.を契約に組み込んでください。</p>
+        <div class="row" style="gap:8px;margin-top:18px"><a class="btn cta" href="mailto:info@115en.com?subject=${encodeURIComponent('法人・施設向けサービスについて')}">お問い合わせ <span>↗</span></a></div>
+        <p class="small muted" style="margin-top:12px">料金は登録者あたりの月額、または受け入れ1件あたり。実証で実数を取ってから個別にお見積りします。</p>
       </div>
-      <div class="rule" style="margin-top:0">
-        <p>それらは、必要な医療や介護を受けることができない理由になるのでしょうか。</p>
-        <p>人に問題があるのではなく、社会の仕組みが障壁を生み出していることもあります。</p>
-        <p>私たちは、その障壁を減らすために存在します。</p>
-        <div class="statement">PEOPLE,<br>NOT LABELS.</div>
-        <p>属性ではなく、必要性に向き合う。</p>
-      </div>
+      <div class="packs">${PACKS.map((p) => `<div class="pack">${pict(p.ic, 0, 'sm')}<h3>${esc(p.k)}</h3><small>${esc(p.to)}</small><p>${esc(p.what)}</p><p class="gain">${esc(p.gain)}</p></div>`).join('')}</div>
     </div>
+    <div class="welfare">
+      <div><small class="k">EMPLOYEE BENEFIT</small><h2>この会社にいれば、<br>生前も死後も心配いらない。</h2></div>
+      <p>入社時の健診と本人確認を同じ日に。在職中の入院、ペットの預け先と余生、死後事務まで。給与だけでなく「ここで働き続ける理由」になる福利厚生です。健診結果の共有は本人の同意が前提です。</p>
+    </div>
+  </section>
+
+  <section class="lp" id="lp-fields">
+    <div class="eyebrow">240 SUPPORTS.</div>
+    <h1>人生のあらゆる場面に。</h1>
+    <p>入院・介護から、住まい、手続き、言葉、ペットまで。21分野・240項目の生活支援から、必要なものを選んで申し込めます。</p>
+    <div class="fgrid">${FIELDS.map((f) => `<button type="button" data-field="${esc(f)}">${fieldPict(f, 'md')}<span>${esc(f)}</span></button>`).join('')}</div>
   </section>
 
   <section class="lp" id="lp-found">
@@ -298,14 +379,7 @@ function renderAuth(mode = 'register') {
     <aside>連携先による個別対応。専門業務の受任・費用・提供条件は個別に確認します。</aside>
   </section>
 
-  <section class="lp" id="lp-fields">
-    <div class="eyebrow">240 SUPPORTS.</div>
-    <h1>人生のあらゆる場面に。</h1>
-    <p>入院・介護から、住まい、手続き、言葉、ペットまで。21分野・240項目の生活支援から、必要なものを選んで申し込めます。</p>
-    <div class="fgrid">${FIELDS.map((f) => `<button type="button" data-field="${esc(f)}">${fieldPict(f, 'md')}<span>${esc(f)}</span></button>`).join('')}</div>
-  </section>
-
-  <section class="lp band" id="lp-cert">
+  <section class="lp" id="lp-cert">
     <div class="eyebrow">VERIFIED, NOT LABELLED.</div>
     <div class="lp2">
       <div>
@@ -328,27 +402,23 @@ function renderAuth(mode = 'register') {
     <aside>基本証明書は公的証明書ではなく、医療同意権や支払保証を付与しません。第三者への情報開示は本人同意等の適法な根拠と必要最小限の範囲に限定します。</aside>
   </section>
 
-  <section class="lp" id="lp-fair">
-    <div class="eyebrow">FAIRNESS BY DESIGN.</div>
+  <section class="lp band" id="lp-phil">
+    <div class="eyebrow">OUR PHILOSOPHY.</div>
     <div class="lp2">
       <div>
-        <h1>困っていることに、<br>値段をつけない。</h1>
-        <h2 class="accent">提供する仕事に、正当な対価を。</h2>
-        <p>高齢者だから。障害があるから。外国人だから。身寄りがないから。<br>それだけで、特別な費用を負担する必要があるのでしょうか。</p>
-        <p>私たちは、基本登録と基本証明書を無料で提供し、実際の業務や契約上の責任に対して適正な料金を設定します。</p>
+        <h1>あなたの存在に、<br>保証人は必要ですか。</h1>
+        <p class="lines">家族がいない。<br>日本語が話せない。<br>身体に障害がある。<br>過去にさまざまな事情がある。</p>
       </div>
-      <div>
-        <div class="two">
-          <div class="tile big"><small>社会へのアクセス</small><b>FREE.</b><p>基本登録・本人確認・基本証明書</p></div>
-          <div class="tile big"><small>実際の支援業務</small><b>FAIR.</b><p>内容と料金を確認して申し込む</p></div>
-        </div>
-        <div class="rule"><h3>この仕組みを、これからも無料で。</h3><p>私たちの考え方に共感していただける方から、任意の寄付を受け付ける構想です。寄付の有無によって基本機能に差を設けません。</p></div>
+      <div class="rule" style="margin-top:0">
+        <p>それらは、必要な医療や介護を受けることができない理由になるのでしょうか。</p>
+        <p>人に問題があるのではなく、社会の仕組みが障壁を生み出していることもあります。</p>
+        <div class="statement">PEOPLE,<br>NOT LABELS.</div>
+        <p>人を保証するのではなく、必要な対応を保証する。</p>
       </div>
     </div>
-    <aside>基本証明書は本人確認・登録の事実を示すもので、債務保証や緊急対応の引受けを意味しません。サービス提供は法令・安全性・契約条件に基づきます。</aside>
   </section>
 
-  <section class="lp band" id="lp-std">
+  <section class="lp" id="lp-std">
     <div class="eyebrow">BUILDING A NEW STANDARD.</div>
     <h1>国の認定を待つのではなく、<br>社会で使える仕組みへ。</h1>
     <p>病院・介護施設・企業で共通して使える国認定の身元保証証明書は、これまでの調査では確認できていません。公的個人認証と民間の保証契約は別のものです。</p>
@@ -378,6 +448,9 @@ function renderAuth(mode = 'register') {
     <button class="btn cta" data-go="join" style="max-width:340px;width:100%">無料ではじめる <span>↗</span></button>
     <p class="small muted" style="margin-top:22px">NPO法人 GO TO HAPPY LIFE（現登記名 特定非営利活動法人 日本在宅看護普及会）／お問い合わせ info@115en.com／<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></p>
   </section>`;
+  bindPick($('#heroScene'), SCENES, sceneD);
+  bindPick($('#sceneBox'), SCENES, sceneD);
+  bindPick($('#peopleBox'), PEOPLE, personD);
   view.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth' })));
   view.querySelectorAll('[data-field]').forEach((b) => (b.onclick = () => openField(b.dataset.field)));
   view.querySelectorAll('[data-login]').forEach((b) => (b.onclick = () => { renderAuth('login'); document.getElementById('join').scrollIntoView(); }));

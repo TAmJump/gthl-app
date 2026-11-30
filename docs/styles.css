@@ -508,3 +508,62 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 .check input:disabled+span{color:var(--stone)}
 .termsbox{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:14px;font-size:14px}
 .termsbox h3{font-size:16px;margin:16px 0 4px}
+/* ===== 全体設計版（本人無料・受け入れ側負担）：行動は青、強調はコーラル ===== */
+.btn.cta{background:#1F6FEB!important;border-color:#1F6FEB!important;color:#fff!important}
+.btn.cta:hover{background:#1958c4!important;border-color:#1958c4!important}
+.lp.band .btn.cta{background:#fff!important;color:#1F6FEB!important;border-color:#fff!important}
+.bizlink{border-color:var(--ink)!important;font-weight:700}
+.lplogo.inl{font-size:1em;letter-spacing:-.04em}
+.zeroband{display:flex;align-items:center;gap:16px;margin:22px 0 18px;padding:14px 18px;border:2px solid #1F6FEB;border-radius:10px}
+.zeroband b{font:bold 46px/1 var(--latin);color:#1F6FEB;letter-spacing:-.04em}
+.zeroband span{font-size:14px;line-height:1.7;font-weight:700}
+.scenebox{margin:18px 0 6px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.scenebox>.k{font-weight:700;font-size:13px;margin-bottom:10px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px 5px 6px;font:13px/1.4 var(--sans);cursor:pointer;color:var(--ink)}
+.pick button img.pict{width:24px;height:24px}
+.pick button:hover{border-color:#1F6FEB}
+.pick button.on{background:#1F6FEB;border-color:#1F6FEB;color:#fff;font-weight:700}
+.pick button.on img.pict{filter:brightness(0) invert(1)}
+.pickd{margin-top:12px;border-top:2px solid var(--ink);padding-top:4px}
+.kv{display:grid;grid-template-columns:8.5em 1fr;margin:0;font-size:14px}
+.kv dt,.kv dd{margin:0;padding:9px 4px;border-bottom:1px solid var(--line)}
+.kv dt{color:var(--stone);font-size:12.5px}
+.kv .zero{color:#1F6FEB;font:bold 15px var(--latin)}
+.scenebox.wide{padding:20px;margin-top:22px}
+.scenebox.wide .kv{grid-template-columns:10em 1fr;font-size:15px}
+.scenebox.onband{color:var(--ink);border:0}
+.how{display:grid;grid-template-columns:1fr auto 1.25fr auto 1fr;gap:12px;align-items:stretch;margin:30px 0 0}
+.hnode,.hins{background:#fff;color:var(--ink);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.hnode small,.hins small{font:bold 10px/1.4 var(--latin);letter-spacing:.16em;color:var(--accent)}
+.hnode strong,.hins strong{font:700 19px/1.4 var(--serif)}
+.hnode span,.hins span{font-size:13px;color:var(--stone);line-height:1.7}
+.hnode em{margin-top:auto;padding-top:8px;font:bold 22px/1 var(--latin);font-style:normal;color:#1F6FEB}
+.hnode.core{border:3px solid var(--coral)}
+.harrow{display:flex;flex-direction:column;justify-content:center;align-items:center;font:bold 26px/1 var(--latin);color:#fff}
+.harrow small{font:600 11px/1.4 var(--sans);margin-top:6px;letter-spacing:0}
+.hins{grid-column:3/4;flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap;border:1px dashed var(--line)}
+.hins span{flex:1;min-width:160px}
+.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid rgba(255,255,255,.5)}
+.steps li{padding:14px 14px 0 0;font-size:14px;line-height:1.7}
+.steps li b{display:block;font:bold 24px/1 var(--latin);margin-bottom:8px}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pack{border:1px solid var(--line);border-top:4px solid #1F6FEB;border-radius:10px;padding:16px;background:#fff}
+.pack h3{margin:8px 0 2px!important;font-size:18px}
+.pack small{color:var(--stone);font-size:12px}
+.pack p{font-size:13px;margin:10px 0 0!important;line-height:1.7}
+.pack .gain{color:var(--accent);font-weight:700}
+.welfare{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center;margin-top:44px;padding:28px;border:2px solid var(--coral);border-radius:14px}
+.welfare small.k{font:bold 10px/1.4 var(--latin);letter-spacing:.16em;color:var(--accent)}
+.welfare h2{margin:8px 0 0!important}
+.welfare p{margin:0!important}
+@media(max-width:860px){
+  .how{grid-template-columns:1fr}.harrow{transform:rotate(90deg);padding:4px 0}.harrow small{transform:rotate(-90deg)}.hins{grid-column:auto}
+  .steps{grid-template-columns:1fr 1fr;gap:4px 12px}
+  .packs,.welfare{grid-template-columns:1fr}.welfare{gap:12px;padding:20px}
+  .kv,.scenebox.wide .kv{grid-template-columns:7em 1fr;font-size:13.5px}
+  .zeroband b{font-size:38px}
+  .bizlink{padding:6px 8px!important;font-size:11.5px!important}
+  .lphead .btn.sm{padding:6px 9px;font-size:11.5px}
+}
+.pack img.pict{width:40px;height:40px}
