@@ -143,6 +143,44 @@ async function openField(field) {
   return m;
 }
 
+// 登録フォーム：パスワード自動作成・規約の読了チェック
+function strongPassword(n = 16) {
+  const sets = ['abcdefghijkmnpqrstuvwxyz', 'ABCDEFGHJKLMNPQRSTUVWXYZ', '23456789', '!@#$%&*?-_'];
+  const all = sets.join('');
+  const r = (max) => crypto.getRandomValues(new Uint32Array(1))[0] % max;
+  const pw = sets.map((x) => x[r(x.length)]);
+  while (pw.length < n) pw.push(all[r(all.length)]);
+  for (let i = pw.length - 1; i > 0; i--) { const j = r(i + 1); [pw[i], pw[j]] = [pw[j], pw[i]]; }
+  return pw.join('');
+}
+function bindRegisterExtras() {
+  const pw = $('#pw'), msg = $('#pwmsg');
+  $('#pwshow').onclick = () => { pw.type = pw.type === 'password' ? 'text' : 'password'; $('#pwshow').textContent = pw.type === 'password' ? '表示' : '隠す'; };
+  $('#pwgen').onclick = () => {
+    pw.value = strongPassword(); pw.type = 'text'; $('#pwshow').textContent = '隠す';
+    navigator.clipboard?.writeText(pw.value).then(() => (msg.textContent = 'コピー済み。パスワード管理アプリ等に保存してください'), () => (msg.textContent = '表示中のパスワードを控えてください'));
+  };
+  $('#readterms').onclick = openTerms;
+}
+async function openTerms() {
+  const load = async (u) => { const t = await (await fetch(u)).text(); const d = new DOMParser().parseFromString(t, 'text/html'); return d.querySelector('.card')?.innerHTML || ''; };
+  const [terms, privacy] = await Promise.all([load('terms.html'), load('privacy.html')]);
+  modal(`
+    <div class="row" style="justify-content:space-between"><h2>利用規約・プライバシーポリシー</h2><button class="btn sm ghost" data-close>閉じる</button></div>
+    <div class="termsbox" id="tb"><h3>利用規約</h3>${terms}<h3 style="margin-top:28px">プライバシーポリシー</h3>${privacy}<p class="small muted" style="margin-top:24px">以上</p></div>
+    <p class="small muted" id="tbmsg" style="margin:12px 0 0">最後までスクロールすると、同意できるようになります。</p>
+    <div class="row" style="margin-top:12px"><button class="btn cta" id="tbok" disabled>同意する <span>↗</span></button></div>`, (m) => {
+    const tb = $('#tb', m), ok = $('#tbok', m);
+    const check = () => { if (tb.scrollTop + tb.clientHeight >= tb.scrollHeight - 8) { ok.disabled = false; $('#tbmsg', m).textContent = '最後までお読みいただきました。'; } };
+    tb.addEventListener('scroll', check); check();
+    ok.onclick = () => {
+      const a = $('#agree'); a.disabled = false; a.checked = true;
+      $('#agreelbl').innerHTML = '<a href="terms.html" target="_blank">利用規約</a>・<a href="privacy.html" target="_blank">プライバシーポリシー</a>に同意する';
+      m.remove();
+    };
+  });
+}
+
 function renderAuth(mode = 'register') {
   document.body.classList.add('guest');
   view.innerHTML = `
@@ -176,14 +214,21 @@ function renderAuth(mode = 'register') {
       ${mode === 'register' ? `
       <form id="f" class="stack">
         <label class="f">氏名<input type="text" name="name" required autocomplete="name"></label>
-        <label class="f">ふりがな<input type="text" name="name_kana"></label>
+        <label class="f">ふりがな（任意）<input type="text" name="name_kana"></label>
         <div class="grid2">
-          <label class="f">生年月日<input type="date" name="birthdate"></label>
-          <label class="f">電話番号<input type="tel" name="phone" autocomplete="tel"></label>
+          <label class="f">生年月日（任意）<input type="date" name="birthdate"></label>
+          <label class="f">電話番号（任意）<input type="tel" name="phone" autocomplete="tel"></label>
         </div>
         <label class="f">メールアドレス<input type="email" name="email" required autocomplete="email"></label>
-        <label class="f">パスワード（10文字以上）<input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
-        <label class="check"><input type="checkbox" name="agree" required><span><a href="terms.html" target="_blank">利用規約</a>・<a href="privacy.html" target="_blank">プライバシーポリシー</a>に同意する</span></label>
+        <div class="f pwbox">
+          <span>パスワード（英小文字と数字を含む8文字以上）</span>
+          <div class="pwrow"><input type="password" name="password" id="pw" required minlength="8" pattern="(?=.*[a-z])(?=.*[0-9]).{8,}" title="英小文字と数字を含む8文字以上" autocomplete="new-password"><button type="button" class="btn sm ghost" id="pwshow">表示</button></div>
+          <div class="row" style="gap:8px"><button type="button" class="btn sm ghost" id="pwgen">強力なパスワードを自動作成</button><span class="small muted" id="pwmsg"></span></div>
+        </div>
+        <div class="terms">
+          <button type="button" class="btn sm ghost" id="readterms">利用規約・プライバシーポリシーを読む</button>
+          <label class="check"><input type="checkbox" name="agree" id="agree" required disabled><span id="agreelbl">最後までお読みいただくと、同意にチェックできます</span></label>
+        </div>
         <p class="small muted" style="margin:0">マイナンバー（12桁の個人番号）やカード番号は登録しません。</p>
         <button class="btn cta" type="submit">無料ではじめる <span>↗</span></button>
       </form>` : `
@@ -337,6 +382,7 @@ function renderAuth(mode = 'register') {
   view.querySelectorAll('[data-field]').forEach((b) => (b.onclick = () => openField(b.dataset.field)));
   view.querySelectorAll('[data-login]').forEach((b) => (b.onclick = () => { renderAuth('login'); document.getElementById('join').scrollIntoView(); }));
   view.querySelectorAll('.segs button').forEach((b) => (b.onclick = () => renderAuth(b.dataset.m)));
+  if (mode === 'register') bindRegisterExtras();
   bindSubmit($('#f'), async (o) => {
     const path = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
     if (mode === 'register') o.consent = CONSENT;

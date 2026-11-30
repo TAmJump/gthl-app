@@ -142,7 +142,8 @@ route('POST', '/api/auth/register', async (env, req) => {
   const password = String(b.password || '');
   const name = str(b.name, 80);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'メールアドレスを確認してください');
-  if (password.length < 10) throw new HttpError(400, 'パスワードは10文字以上にしてください');
+  if (password.length < 8 || !/[a-z]/.test(password) || !/[0-9]/.test(password))
+    throw new HttpError(400, 'パスワードは英小文字と数字を含む8文字以上にしてください');
   if (!name) throw new HttpError(400, '氏名を入力してください');
   if (b.consent !== CONSENT_VERSION) throw new HttpError(400, '利用規約・プライバシーポリシーへの同意が必要です');
   await rateLimit(env, 'reg:' + (req.headers.get('CF-Connecting-IP') || 'x'), 10, 60);
