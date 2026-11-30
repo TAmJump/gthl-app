@@ -1,5 +1,5 @@
 :root{
-  --paper:#ffffff; --paper2:#F7F2E8; --card:#ffffff; --ink:#22262B; --stone:#6b665e; --line:#e2dacd;
+  --paper:#ffffff; --paper2:#EAF4FC; --card:#ffffff; --ink:#22262B; --stone:#5f6a74; --line:#d3e2ee;
   --coral:#D9644C; --accent:#b94d38; --coral-soft:#f7e3da; --teal:#2f6f69; --teal-soft:#e3efe9; --gold:#a8812c; --gold-soft:#f5ecd4;
   --plum:#b94d38; --plum-soft:#f7e3da; --rose:#b94d38; --rose-soft:#f7e3da; --blue:#22262B; --lime:#22262B;
   --rainbow:var(--coral);
@@ -292,9 +292,9 @@ body{letter-spacing:.02em}
 .hero h1 em{background:none;text-decoration:underline;text-decoration-color:#e60012;text-decoration-thickness:.12em;text-underline-offset:.16em}
 .mosaic .stamp{background:#fff!important;border:3px solid #e60012!important;box-shadow:none!important;color:#e60012}
 .mosaic .stamp small{color:#e60012}
-.minimosaic{background:#f4f4f0}
+.minimosaic{background:var(--paper2)}
 .minimosaic span{background:#fff}
-.headpict::before{background:#f4f4f0;opacity:1;filter:none}
+.headpict::before{background:var(--paper2);opacity:1;filter:none}
 .rail a:nth-child(5n+2) svg.i{stroke:#e60012}.rail a:nth-child(5n+3) svg.i{stroke:#0068b7}.rail a:nth-child(5n+4) svg.i{stroke:#d9a000}.rail a:nth-child(5n+5) svg.i{stroke:#009944}.rail a:nth-child(5n+6) svg.i{stroke:#e60012}
 .tabbar a:nth-child(1) svg.i{stroke:#e60012}.tabbar a:nth-child(2) svg.i{stroke:#0068b7}.tabbar a:nth-child(3) svg.i{stroke:#d9a000}.tabbar a:nth-child(4) svg.i{stroke:#009944}.tabbar a:nth-child(5) svg.i{stroke:#e60012}
 .tile .go svg.i{stroke:currentColor}
@@ -471,3 +471,8 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 .svcdl{display:grid;grid-template-columns:7em 1fr;margin:0;font-size:14px}
 .svcdl dt,.svcdl dd{margin:0;padding:8px 4px;border-bottom:1px solid var(--line)}
 .svcdl dt{color:var(--stone);font-size:12.5px}
+/* 明るいブルー基調：墨ボタンの文字は白 */
+.btn.cta,.btn.coral,.segs button.on,.chip.on,.svc button.on{color:#fff}
+.chip.on svg.pict{color:#fff}
+.formwrap::before{background:#d9ebf8}
+.t-c:nth-of-type(odd){background:var(--paper2)!important}

@@ -755,6 +755,7 @@ async function render() {
     $('.app').style.display = 'block';
     return renderAuth();
   }
+  document.body.classList.remove('guest');
   $('.app').style.display = '';
   nav.forEach((n) => n.classList.remove('hidden'));
   document.querySelectorAll('[data-r]').forEach((a) => a.classList.toggle('active', a.dataset.r === key));
