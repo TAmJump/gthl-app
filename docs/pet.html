@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ペットの余生とアフターケア | 115en. GO TO HAPPY LIFE</title>
+<meta name="description" content="飼い主の入院・入所・死亡のとき、ペットの世話・預け先・新しい家族・看取り・火葬と供養までを引き受ける。登録は無料。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:#fff}
+.pw{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,60px)}
+.ph{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.ph .pw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;padding-bottom:14px}
+.ph a.logo{text-decoration:none;color:var(--ink)}
+.ph nav{display:flex;gap:4px}
+.ph nav a{font-size:13px;color:var(--stone);text-decoration:none;padding:6px 10px;border-radius:5px}
+.ph nav a:hover{background:#1F6FEB;color:#fff}
+.btn.cta{background:#1F6FEB!important;border-color:#1F6FEB!important;color:#fff!important}
+.btn.line{background:#fff;border:1px solid var(--ink);color:var(--ink)}
+.sec{padding:76px 0;border-top:1px solid var(--line)}
+.sec.blue{background:#1F6FEB;color:#fff;border-top:0}
+.sec.blue h1,.sec.blue h2,.sec.blue h3,.sec.blue .eyebrow{color:#fff}
+.sec h1{font-size:clamp(26px,3.4vw,42px);margin:18px 0 18px}
+.sec p{margin:0 0 14px}
+.hero2{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;padding:56px 0 70px}
+.hero2 h1{font-size:clamp(28px,3.8vw,46px);line-height:1.45;letter-spacing:-.03em;margin:18px 0 20px}
+.hero2 .lead{font-size:16px}
+.petmark{position:relative;aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.petmark::before{content:"";position:absolute;inset:-14px 14px 14px -14px;border-radius:50%;background:#1F6FEB;z-index:-1}
+.petmark{background:#fff}
+.petmark img{width:46%;height:auto}
+.petmark small{position:absolute;bottom:18%;font:bold 11px/1 var(--latin);letter-spacing:.2em;color:var(--accent)}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.ctas .btn{width:auto;padding:13px 22px}
+.promise{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:2px solid var(--ink);margin-top:26px}
+.promise div{padding:18px 16px 4px 0}
+.promise b{display:block;font:bold 30px/1 var(--latin);color:#1F6FEB;margin-bottom:10px}
+.promise h3{font-size:17px;margin:0 0 6px}
+.promise p{font-size:13px;color:var(--stone);line-height:1.7}
+.aud{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.aud>div{border:1px solid var(--line);border-top:4px solid #1F6FEB;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:6px}
+.aud>div.c{border-top-color:var(--coral)}
+.aud small{font:bold 10px/1.4 var(--latin);letter-spacing:.16em;color:var(--accent)}
+.aud h2{margin:4px 0 6px}
+.aud ul{margin:4px 0 16px;padding-left:1.1em;font-size:14px;line-height:1.9}
+.aud .btn{margin-top:auto;width:auto;align-self:flex-start;padding:11px 20px}
+.stagebox{margin-top:26px;border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff;color:var(--ink)}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stages button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 10px;text-align:left;cursor:pointer;font:13px/1.5 var(--sans);color:var(--ink)}
+.stages button b{display:block;font:bold 11px/1 var(--latin);letter-spacing:.14em;color:var(--accent);margin-bottom:6px}
+.stages button.on{background:#1F6FEB;border-color:#1F6FEB;color:#fff;font-weight:700}
+.stages button.on b{color:#fff}
+.staged{display:grid;grid-template-columns:1fr 1.3fr;gap:28px;margin-top:16px;border-top:2px solid var(--ink);padding-top:16px}
+.staged h3{margin:0 0 8px;font-size:20px}
+.staged p{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.track{display:grid;grid-template-columns:repeat(8,1fr);gap:0;margin-top:30px;counter-reset:t}
+.track div{position:relative;padding:34px 10px 0 0;font-size:13px;line-height:1.6}
+.track div::before{content:"";position:absolute;top:10px;left:0;right:0;height:2px;background:rgba(255,255,255,.55)}
+.track div::after{counter-increment:t;content:counter(t);position:absolute;top:0;left:0;width:22px;height:22px;border-radius:50%;background:#fff;color:#1F6FEB;font:bold 12px/22px var(--latin);text-align:center}
+.track b{display:block;font-size:14px;margin-bottom:2px}
+.track small{color:rgba(255,255,255,.85)}
+.trackcard h1{font-size:clamp(24px,2.6vw,32px)}
+.trackcard{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
+.log{background:#fff;color:var(--ink);border-radius:12px;padding:20px}
+.log .row{justify-content:space-between}
+.log ol{list-style:none;margin:12px 0 0;padding:0}
+.log li{display:grid;grid-template-columns:5.2em 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.log li time{color:var(--stone);font-family:var(--latin)}
+.log li em{font-style:normal;color:#1F6FEB;font-weight:700;font-size:12px}
+.cost{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.cost>div{border:1px solid var(--line);border-radius:12px;padding:20px}
+.cost b{display:block;font:bold 34px/1.1 var(--latin);color:#1F6FEB;margin:6px 0 8px}
+.cost small{font:bold 10px/1.4 var(--latin);letter-spacing:.16em;color:var(--accent)}
+.cost p{font-size:13.5px;margin:0}
+.grief{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.grief .box{border:2px solid var(--coral);border-radius:14px;padding:26px}
+.partners{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.partners span{border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:7px 14px;font-size:13.5px}
+.sec.blue .btn.cta{background:#fff!important;color:#1F6FEB!important;border-color:#fff!important}
+.note2{font-size:11px;color:var(--stone);margin-top:22px;line-height:1.7}
+.sec.blue .note2{color:rgba(255,255,255,.85)}
+footer{padding:36px 0 60px;border-top:1px solid var(--line);font-size:12px;color:var(--stone)}
+@media(max-width:860px){
+  .ph nav{display:none}
+  .hero2,.aud,.staged,.trackcard,.grief{grid-template-columns:1fr;gap:24px}
+  .petmark{max-width:220px;margin:0 auto}
+  .promise{grid-template-columns:1fr 1fr}.promise div:last-child{grid-column:1/-1}
+  .stages{grid-template-columns:1fr 1fr}
+  .track{grid-template-columns:1fr 1fr;gap:16px 0}
+  .cost{grid-template-columns:1fr}
+  .sec{padding:54px 0}
+}
+</style>
+</head>
+<body>
+<header class="ph"><div class="pw">
+  <a class="logo lplogo" href="index.html">115<i>en.</i></a>
+  <nav><a href="#owners">飼い主の方</a><a href="#stages">いざというとき</a><a href="#track">記録の仕組み</a><a href="#cost">費用</a><a href="#partner">提携先の方</a></nav>
+  <div class="row" style="gap:8px"><a class="btn sm ghost" href="index.html">ログイン</a><a class="btn sm cta" href="index.html#join">無料で登録</a></div>
+</div></header>
+
+<main class="pw" style="max-width:1180px">
+  <section class="hero2">
+    <div>
+      <div class="eyebrow">PET LIFE &amp; AFTERCARE.</div>
+      <h1>飼い主に何かあっても、<br>この子の暮らしは続く。</h1>
+      <p class="lead">入院・入所・死亡のとき、残されたペットの世話、預け先、新しい家族探し、看取り、火葬と供養まで。飼い主の代わりに、115en.が引き継ぐ。</p>
+      <p class="small muted">犬・猫に限らず、登録できる。登録は無料。</p>
+      <div class="ctas"><a class="btn cta" href="index.html#join">無料でペットを登録 <span>↗</span></a><a class="btn line" href="#partner">提携のご相談</a></div>
+    </div>
+    <div class="petmark"><img src="img/icons/24.png" alt=""><small>NO PET LEFT BEHIND</small></div>
+  </section>
+</main>
+
+<section class="sec"><div class="pw">
+  <div class="eyebrow">OUR PROMISE.</div>
+  <h1>5つの約束。</h1>
+  <div class="promise">
+    <div><b>01</b><h3>確認する</h3><p>登録時に、ペットの写真・特徴・識別番号を本人と一緒に確認する。</p></div>
+    <div><b>02</b><h3>記録する</h3><p>引取りから返骨まで、工程ごとに記録し家族が確認できる。</p></div>
+    <div><b>03</b><h3>引き継ぐ</h3><p>食事・投薬・かかりつけ・性格を、預け先へそのまま渡す。</p></div>
+    <div><b>04</b><h3>地域でつなぐ</h3><p>近くの動物病院・ホテル・終生飼養施設・霊園と連携する。</p></div>
+    <div><b>05</b><h3>寄り添う</h3><p>ペットを見送った家族の相談に、最後まで応じる。</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="owners"><div class="pw">
+  <div class="eyebrow">FOR OWNERS &amp; PARTNERS.</div>
+  <h1>飼い主の方へ。<br>提携先の方へ。</h1>
+  <div class="aud">
+    <div>
+      <small>PET OWNERS</small><h2>飼い主の方</h2>
+      <ul><li>ペットのプロフィール・かかりつけ・食事と投薬を登録</li><li>緊急時の引取先と、亡くなったときの希望を登録</li><li>預け先での様子と、各工程の記録をアプリで確認</li></ul>
+      <a class="btn cta" href="index.html#join">無料で登録 <span>↗</span></a>
+    </div>
+    <div class="c">
+      <small>VETS &amp; CARE PARTNERS</small><h2>動物病院・施設の方</h2>
+      <ul><li>飼い主の入院時に、ペットの引取りと移送を手配</li><li>一時預かり・終生飼養・火葬の受託先として提携</li><li>工程記録を共有し、飼い主・家族への説明を軽く</li></ul>
+      <a class="btn line" href="#partner">提携について</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="stages"><div class="pw">
+  <div class="eyebrow">WHEN IT MATTERS.</div>
+  <h1>いざというとき、<br>115en.がすること。</h1>
+  <p>場面を選ぶと、その時点で動くサービスを表示する。</p>
+  <div class="stagebox">
+    <div class="stages" id="stages-btn"></div>
+    <div class="staged" id="stages-d"></div>
+  </div>
+</div></section>
+
+<section class="sec blue" id="track"><div class="pw">
+  <div class="eyebrow">PET TRACK.</div>
+  <div class="trackcard">
+    <div>
+      <h1>どこで、誰が、何をしたか。<br>すべての工程を記録に残す。</h1>
+      <p>ペットごとにQRを発行し、引取り・移送・預け先・火葬の各工程で読み取る。取り違えを防ぎ、家族はアプリでいつでも確認できる。</p>
+    </div>
+    <div class="log">
+      <div class="row"><b>ペット記録（見本）</b><span class="small muted">QR: PET-SAMPLE-001</span></div>
+      <ol>
+        <li><time>09:10</time><span>飼い主の入院連絡を受付</span><em>受付</em></li>
+        <li><time>10:30</time><span>自宅でペットの無事を確認</span><em>確認</em></li>
+        <li><time>11:05</time><span>QR照合のうえ引取り・移送</span><em>引取</em></li>
+        <li><time>12:20</time><span>一時預かり先に到着、食事と投薬を引継ぎ</span><em>到着</em></li>
+        <li><time>18:00</time><span>夕方の様子を写真で共有</span><em>記録</em></li>
+      </ol>
+    </div>
+  </div>
+  <div class="track">
+    <div><b>登録</b><small>写真・識別番号</small></div>
+    <div><b>緊急確認</b><small>無事と給水給餌</small></div>
+    <div><b>引取り</b><small>QR照合</small></div>
+    <div><b>移送</b><small>移送先を記録</small></div>
+    <div><b>預かり</b><small>日々の様子</small></div>
+    <div><b>引渡し</b><small>家族・里親・施設</small></div>
+    <div><b>看取り</b><small>かかりつけと連携</small></div>
+    <div><b>火葬・返骨</b><small>立会い・納骨</small></div>
+  </div>
+  <p class="note2">工程記録の仕組みは設計中。見本の時刻・内容は架空のもの。</p>
+</div></section>
+
+<section class="sec" id="cost"><div class="pw">
+  <div class="eyebrow">COST.</div>
+  <h1>登録は無料。<br>費用は、必要になったときに。</h1>
+  <div class="cost">
+    <div><small>REGISTER</small><b>¥0</b><p>ペットの登録・緊急時の引取先と希望の登録。</p></div>
+    <div><small>EMPLOYEE BENEFIT</small><b>勤務先</b><p>福利厚生として契約している会社の従業員は、預かり・余生の手配を会社が負担。</p></div>
+    <div><small>LIFETIME</small><b>保険・信託</b><p>終生飼養や火葬の費用は、本人・家族の契約、ペット保険・信託などで事前に準備。</p></div>
+  </div>
+  <p class="note2">各サービスは内容を確認して見積を提示し、同意をいただいてから対応する。預かり・終生飼養・火葬は、法令に基づく登録・許可を持つ提携先が行う。</p>
+</div></section>
+
+<section class="sec"><div class="pw grief">
+  <div>
+    <div class="eyebrow">AFTER GOODBYE.</div>
+    <h1>見送ったあとも、<br>ひとりにしない。</h1>
+    <p>火葬の立会い、納骨・供養の手配、犬の死亡届やマイクロチップの登録変更まで。手続きを引き受け、家族が悲しむ時間を守る。</p>
+  </div>
+  <div class="box">
+    <h3 style="margin:0 0 10px">ペットロスの相談</h3>
+    <p style="font-size:14px">見送ったあとの気持ちの整理を、相談窓口で受け付ける。必要に応じて専門の相談先へつなぐ。</p>
+    <div class="chips" style="margin-top:12px"><span>火葬立会い</span><span>遺骨の保管・希望登録</span><span>納骨・供養</span><span>写真・思い出の記録</span><span>死亡届・登録変更</span></div>
+  </div>
+</div></section>
+
+<section class="sec blue" id="partner"><div class="pw">
+  <div class="eyebrow">PARTNER WITH US.</div>
+  <h1>動物病院・施設の、<br>もう一つの窓口として。</h1>
+  <p>飼い主の入院・死亡でペットが取り残されたとき、連絡を受けて動く窓口が必要になる。115en.が連絡・移送・記録・家族への説明を担い、提携先は本来のケアに集中できる。</p>
+  <div class="partners"><span>動物病院</span><span>ペットホテル・シッター</span><span>老犬・老猫ホーム</span><span>保護団体・譲渡会</span><span>ペット霊園・火葬</span><span>ペット保険</span></div>
+  <a class="btn cta" style="width:auto;display:inline-flex" href="mailto:info@115en.com?subject=%E3%83%9A%E3%83%83%E3%83%88%E5%88%86%E9%87%8E%E3%81%AE%E6%8F%90%E6%90%BA%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">提携のお問い合わせ <span>↗</span></a>
+  <p class="note2">提携先は現在募集中。掲載している業種は連携を想定しているもので、提携済みを示すものではない。</p>
+</div></section>
+
+<footer><div class="pw">NPO法人 GO TO HAPPY LIFE（現登記名 特定非営利活動法人 日本在宅看護普及会）／お問い合わせ info@115en.com／<a href="index.html">トップ</a>・<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></div></footer>
+
+<script>
+const STAGES = [
+  { k: '今のうちに', t: '元気なうちに登録しておく', p: 'プロフィール・かかりつけ・食事と投薬・緊急時の引取先を登録。万一のとき、誰が来ても同じ世話ができる。', c: ['ペット基本プロフィール', 'かかりつけ動物病院登録', '食事・投薬指示登録', '緊急引取先の同意登録', '保険・識別番号登録', '鍵・入室権限の安全な管理'] },
+  { k: '入院・入所', t: '飼い主が急に入院したとき', p: '連絡を受けたら自宅のペットの無事を確認し、当日の給水給餌を手配。そのまま一時保護先へ移す。', c: ['ペット存在の緊急確認', '適法な入室・安否確認', '当日の給水給餌手配', '一時保護先確保', '散歩手配', '給餌手配'] },
+  { k: '長期化', t: '入院や入所が長引くとき', p: 'ホテル・シッター・通院を手配し、飼い主に様子を共有。戻れない場合に備えて家族と方針を決める。', c: ['長期入院時の飼育調整', 'ホテル予約', 'シッター予約', '通院同行', 'ワクチン予定通知', '医療費・保険請求案内'] },
+  { k: '飼い主の死亡', t: '飼い主が亡くなったとき', p: '登録された希望にそって、親族・里親・終生飼養施設へ引き渡す。所有権の移転と飼育資金の手続きも支援。', c: ['死亡時引取先への連絡', '親族への引渡し', '里親候補との調整', '所有権移転手続き支援', '終生飼育施設手配', '飼育資金計画・専門家連携'] },
+  { k: 'ペットの死', t: 'ペットが亡くなったとき', p: '火葬の予約・搬送・立会いから、納骨・供養、死亡届やマイクロチップの登録変更まで。', c: ['火葬予約・搬送手配', '火葬立会い', '犬の死亡届支援', 'マイクロチップ死亡登録支援', '遺骨保管場所・希望登録', '納骨・供養手配'] },
+];
+const btns = document.getElementById('stages-btn'), out = document.getElementById('stages-d');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+btns.innerHTML = STAGES.map((s, i) => `<button type="button" data-i="${i}"><b>0${i + 1}</b>${esc(s.k)}</button>`).join('');
+const show = (i) => {
+  btns.querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
+  const s = STAGES[i];
+  out.innerHTML = `<div><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p></div><div class="chips">${s.c.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`;
+};
+btns.onclick = (e) => { const b = e.target.closest('button'); if (b) show(Number(b.dataset.i)); };
+show(1);
+</script>
+</body>
+</html>
