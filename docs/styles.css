@@ -1,5 +1,5 @@
 :root{
-  --paper:#ffffff; --paper2:#1F6FEB; --card:#ffffff; --ink:#22262B; --stone:#5f6a74; --line:#dde3ea;
+  --paper:#ffffff; --paper2:#0A4369; --card:#ffffff; --ink:#22262B; --stone:#5f6a74; --line:#dde3ea;
   --coral:#D9644C; --accent:#b94d38; --coral-soft:#f7e3da; --teal:#2f6f69; --teal-soft:#e3efe9; --gold:#a8812c; --gold-soft:#f5ecd4;
   --plum:#b94d38; --plum-soft:#f7e3da; --rose:#b94d38; --rose-soft:#f7e3da; --blue:#22262B; --lime:#22262B;
   --rainbow:var(--coral);
@@ -474,10 +474,10 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 /* 明るいブルー基調：墨ボタンの文字は白 */
 .btn.cta,.btn.coral,.segs button.on,.chip.on,.svc button.on{color:#fff}
 .chip.on svg.pict{color:#fff}
-.formwrap::before{background:#1F6FEB}
+.formwrap::before{background:#0A4369}
 .t-c:nth-of-type(odd){background:var(--paper2)!important}
-/* ===== 青（#1F6FEB）：青地の上は白文字 ===== */
-.lp.band{background:#1F6FEB;color:#fff}
+/* ===== 青（#0A4369）：青地の上は白文字 ===== */
+.lp.band{background:#0A4369;color:#fff}
 .lp.band .eyebrow,.lp.band .accent,.lp.band .statement,.lp.band h1,.lp.band h2,.lp.band h3,.lp.band .lines{color:#fff}
 .lp.band>.lp2>div>h3,.lp.band>h3{color:#fff}
 .lp.band aside{color:rgba(255,255,255,.82)}
@@ -486,19 +486,19 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 .lp.band .tile h3,.lp.band .certificate h3,.lp.band .hub strong{color:var(--ink)}
 .lp.band .connector{color:#fff}
 .lp.band .lp .tile small{color:var(--accent)}
-.rail a.active,.tabbar a.active{background:#1F6FEB;color:#fff}
+.rail a.active,.tabbar a.active{background:#0A4369;color:#fff}
 .rail a.active svg.i,.tabbar a.active svg.i{stroke:#fff!important}
-.lpnav button:hover{background:#1F6FEB;color:#fff}
-.t-c:nth-of-type(odd){background:#1F6FEB!important;color:#fff!important;border-color:#1F6FEB!important}
+.lpnav button:hover{background:#0A4369;color:#fff}
+.t-c:nth-of-type(odd){background:#0A4369!important;color:#fff!important;border-color:#0A4369!important}
 .t-c:nth-of-type(odd) .k,.t-c:nth-of-type(odd) .small.muted,.t-c:nth-of-type(odd) .go{color:#fff!important}
 .t-c:nth-of-type(odd) .go svg.i{stroke:#fff}
-.minimosaic{background:#1F6FEB!important}
-.minimosaic::after{border-color:#1F6FEB}
-.headpict::before{background:#fff!important;border:6px solid #1F6FEB}
-.note{background:#1F6FEB;color:#fff;border-left-color:var(--coral)}
+.minimosaic{background:#0A4369!important}
+.minimosaic::after{border-color:#0A4369}
+.headpict::before{background:#fff!important;border:6px solid #0A4369}
+.note{background:#0A4369;color:#fff;border-left-color:var(--coral)}
 .note a{color:#fff}
-.amounts button.on{background:#1F6FEB;border-color:#1F6FEB;color:#fff}
-.pet .mono{background:#1F6FEB;color:#fff;border-color:#1F6FEB}
+.amounts button.on{background:#0A4369;border-color:#0A4369;color:#fff}
+.pet .mono{background:#0A4369;color:#fff;border-color:#0A4369}
 .pet.past .mono{background:#e9edf2;color:var(--stone);border-color:var(--line)}
 /* 登録：パスワード・規約 */
 .pwbox{display:grid;gap:6px;font-size:12.5px;color:var(--stone)}
@@ -509,27 +509,27 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 .termsbox{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:14px;font-size:14px}
 .termsbox h3{font-size:16px;margin:16px 0 4px}
 /* ===== 全体設計版（本人無料・受け入れ側負担）：行動は青、強調はコーラル ===== */
-.btn.cta{background:#1F6FEB!important;border-color:#1F6FEB!important;color:#fff!important}
-.btn.cta:hover{background:#1958c4!important;border-color:#1958c4!important}
-.lp.band .btn.cta{background:#fff!important;color:#1F6FEB!important;border-color:#fff!important}
+.btn.cta{background:#0A4369!important;border-color:#0A4369!important;color:#fff!important}
+.btn.cta:hover{background:#08324F!important;border-color:#08324F!important}
+.lp.band .btn.cta{background:#fff!important;color:#0A4369!important;border-color:#fff!important}
 .bizlink{border-color:var(--ink)!important;font-weight:700}
 .lplogo.inl{font-size:1em;letter-spacing:-.04em}
-.zeroband{display:flex;align-items:center;gap:16px;margin:22px 0 18px;padding:14px 18px;border:2px solid #1F6FEB;border-radius:10px}
-.zeroband b{font:bold 46px/1 var(--latin);color:#1F6FEB;letter-spacing:-.04em}
+.zeroband{display:flex;align-items:center;gap:16px;margin:22px 0 18px;padding:14px 18px;border:2px solid #0A4369;border-radius:10px}
+.zeroband b{font:bold 46px/1 var(--latin);color:#0A4369;letter-spacing:-.04em}
 .zeroband span{font-size:14px;line-height:1.7;font-weight:700}
 .scenebox{margin:18px 0 6px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
 .scenebox>.k{font-weight:700;font-size:13px;margin-bottom:10px}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
 .pick button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px 5px 6px;font:13px/1.4 var(--sans);cursor:pointer;color:var(--ink)}
 .pick button img.pict{width:24px;height:24px}
-.pick button:hover{border-color:#1F6FEB}
-.pick button.on{background:#1F6FEB;border-color:#1F6FEB;color:#fff;font-weight:700}
+.pick button:hover{border-color:#0A4369}
+.pick button.on{background:#0A4369;border-color:#0A4369;color:#fff;font-weight:700}
 .pick button.on img.pict{filter:brightness(0) invert(1)}
 .pickd{margin-top:12px;border-top:2px solid var(--ink);padding-top:4px}
 .kv{display:grid;grid-template-columns:8.5em 1fr;margin:0;font-size:14px}
 .kv dt,.kv dd{margin:0;padding:9px 4px;border-bottom:1px solid var(--line)}
 .kv dt{color:var(--stone);font-size:12.5px}
-.kv .zero{color:#1F6FEB;font:bold 15px var(--latin)}
+.kv .zero{color:#0A4369;font:bold 15px var(--latin)}
 .scenebox.wide{padding:20px;margin-top:22px}
 .scenebox.wide .kv{grid-template-columns:10em 1fr;font-size:15px}
 .scenebox.onband{color:var(--ink);border:0}
@@ -538,7 +538,7 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 .hnode small,.hins small{font:bold 10px/1.4 var(--latin);letter-spacing:.16em;color:var(--accent)}
 .hnode strong,.hins strong{font:700 19px/1.4 var(--serif)}
 .hnode span,.hins span{font-size:13px;color:var(--stone);line-height:1.7}
-.hnode em{margin-top:auto;padding-top:8px;font:bold 22px/1 var(--latin);font-style:normal;color:#1F6FEB}
+.hnode em{margin-top:auto;padding-top:8px;font:bold 22px/1 var(--latin);font-style:normal;color:#0A4369}
 .hnode.core{border:3px solid var(--coral)}
 .harrow{display:flex;flex-direction:column;justify-content:center;align-items:center;font:bold 26px/1 var(--latin);color:#fff}
 .harrow small{font:600 11px/1.4 var(--sans);margin-top:6px;letter-spacing:0}
@@ -548,7 +548,7 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 .steps li{padding:14px 14px 0 0;font-size:14px;line-height:1.7}
 .steps li b{display:block;font:bold 24px/1 var(--latin);margin-bottom:8px}
 .packs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pack{border:1px solid var(--line);border-top:4px solid #1F6FEB;border-radius:10px;padding:16px;background:#fff}
+.pack{border:1px solid var(--line);border-top:4px solid #0A4369;border-radius:10px;padding:16px;background:#fff}
 .pack h3{margin:8px 0 2px!important;font-size:18px}
 .pack small{color:var(--stone);font-size:12px}
 .pack p{font-size:13px;margin:10px 0 0!important;line-height:1.7}
@@ -569,10 +569,10 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 .pack img.pict{width:40px;height:40px}
 /* ペットページへの導線 */
 .lpnav a.navlink{font-size:13px;color:var(--stone);padding:6px 10px;border-radius:5px;text-decoration:none}
-.lpnav a.navlink:hover{background:#1F6FEB;color:#fff}
+.lpnav a.navlink:hover{background:#0A4369;color:#fff}
 .lp.petband{padding-top:10px;padding-bottom:10px;border-top:0}
-.petlink{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;padding:22px 26px;border:2px solid #1F6FEB;border-radius:14px;text-decoration:none;color:var(--ink);background:#fff}
-.petlink:hover{background:#1F6FEB;color:#fff}
+.petlink{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;padding:22px 26px;border:2px solid #0A4369;border-radius:14px;text-decoration:none;color:var(--ink);background:#fff}
+.petlink:hover{background:#0A4369;color:#fff}
 .petlink:hover small,.petlink:hover .pl-t span{color:#fff}
 .petlink:hover img.pict{filter:brightness(0) invert(1)}
 .pl-t{display:flex;flex-direction:column;gap:4px}
@@ -581,3 +581,22 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 .pl-t span{font-size:13px;color:var(--stone)}
 .pl-go{font-weight:700;white-space:nowrap}
 @media(max-width:860px){.petlink{grid-template-columns:auto 1fr;gap:14px;padding:18px}.pl-go{grid-column:1/-1}}
+/* ===== Gateway配色：濃い青 #0A4369 ＋ 黄 #F6BB60 ===== */
+:root{--navy:#0A4369;--yellow:#F6BB60;--rainbow:#F6BB60;--accent:#0A4369}
+.btn.cta,.lp.band .btn.cta,.sec.blue .btn.cta{background:var(--yellow)!important;border-color:var(--yellow)!important;color:var(--navy)!important;font-weight:700}
+.btn.cta:hover,.lp.band .btn.cta:hover,.sec.blue .btn.cta:hover{background:#f2a93a!important;border-color:#f2a93a!important}
+.eyebrow{color:var(--navy);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:34px;height:3px;background:var(--yellow);flex:none}
+.lp.band .eyebrow,.sec.blue .eyebrow{color:#fff}
+.hnode.core,.welfare,.petlink{border-color:var(--yellow)}
+.hnode.core{border-width:3px}
+.zeroband{border-color:var(--navy)}
+.harrow,.lp.band .connector{color:var(--yellow)}
+.steps li b,.lp.band .promise b{color:var(--yellow)}
+.pack{border-top-color:var(--yellow)}
+.pack .gain,.welfare small.k,.pl-t small,.hnode small,.hins small{color:var(--navy)}
+.petlink:hover{background:var(--navy);border-color:var(--navy)}
+.check input{accent-color:var(--navy)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(246,187,96,.45);border-color:var(--navy)}
+.rail a.active::before{background:var(--yellow)}
+.note{border-left-color:var(--yellow)}
