@@ -567,3 +567,17 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
   .lphead .btn.sm{padding:6px 9px;font-size:11.5px}
 }
 .pack img.pict{width:40px;height:40px}
+/* ペットページへの導線 */
+.lpnav a.navlink{font-size:13px;color:var(--stone);padding:6px 10px;border-radius:5px;text-decoration:none}
+.lpnav a.navlink:hover{background:#1F6FEB;color:#fff}
+.lp.petband{padding-top:10px;padding-bottom:10px;border-top:0}
+.petlink{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;padding:22px 26px;border:2px solid #1F6FEB;border-radius:14px;text-decoration:none;color:var(--ink);background:#fff}
+.petlink:hover{background:#1F6FEB;color:#fff}
+.petlink:hover small,.petlink:hover .pl-t span{color:#fff}
+.petlink:hover img.pict{filter:brightness(0) invert(1)}
+.pl-t{display:flex;flex-direction:column;gap:4px}
+.pl-t small{font:bold 10px/1.4 var(--latin);letter-spacing:.16em;color:var(--accent)}
+.pl-t b{font:700 clamp(17px,2vw,22px)/1.45 var(--serif)}
+.pl-t span{font-size:13px;color:var(--stone)}
+.pl-go{font-weight:700;white-space:nowrap}
+@media(max-width:860px){.petlink{grid-template-columns:auto 1fr;gap:14px;padding:18px}.pl-go{grid-column:1/-1}}

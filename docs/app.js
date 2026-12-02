@@ -227,7 +227,7 @@ function renderAuth(mode = 'register') {
     <b class="lplogo">115<i>en.</i></b>
     <nav class="lpnav">
       <button data-go="lp-how">仕組み</button><button data-go="lp-scene">場面</button><button data-go="lp-people">対象</button>
-      <button data-go="lp-fields">支援</button><button data-go="lp-cert">証明書</button>
+      <button data-go="lp-fields">支援</button><a class="navlink" href="pet.html">ペット</a><button data-go="lp-cert">証明書</button>
     </nav>
     <div class="row" style="gap:8px"><button class="btn sm ghost bizlink" data-go="lp-biz">法人・施設の方</button><button class="btn sm ghost" data-login>ログイン</button><button class="btn sm cta" data-go="join">無料ではじめる</button></div>
   </header>
@@ -312,6 +312,14 @@ function renderAuth(mode = 'register') {
     <p>頼れる人がいない、または頼れない事情がある。既存の制度は対象者ごとに縦割りで、期間も短い。115en.は制度を置き換えず、制度の前後と隙間をつなぎます。</p>
     <div class="scenebox wide onband" id="peopleBox">${pick(PEOPLE, 0, personD)}</div>
     <aside>現役の暴力団員・反社会的勢力に該当する方は対象外です。暴力団を離脱した方は、警察・暴力追放運動推進センターが離脱を確認した場合に限り受け付けます。犯罪歴は、それだけを理由にお断りしません。</aside>
+  </section>
+
+  <section class="lp petband">
+    <a href="pet.html" class="petlink">
+      <span class="pl-ic">${pict('24', 0, 'lg')}</span>
+      <span class="pl-t"><small>PET LIFE &amp; AFTERCARE</small><b>飼い主に何かあっても、この子の暮らしは続く。</b><span>預かり・新しい家族・看取り・火葬・メモリアルグッズまで</span></span>
+      <span class="pl-go">ペットのページへ ↗</span>
+    </a>
   </section>
 
   <section class="lp" id="lp-biz">
@@ -452,7 +460,7 @@ function renderAuth(mode = 'register') {
   bindPick($('#sceneBox'), SCENES, sceneD);
   bindPick($('#peopleBox'), PEOPLE, personD);
   view.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth' })));
-  view.querySelectorAll('[data-field]').forEach((b) => (b.onclick = () => openField(b.dataset.field)));
+  view.querySelectorAll('[data-field]').forEach((b) => (b.onclick = () => (b.dataset.field === 'ペット' ? (location.href = 'pet.html') : openField(b.dataset.field))));
   view.querySelectorAll('[data-login]').forEach((b) => (b.onclick = () => { renderAuth('login'); document.getElementById('join').scrollIntoView(); }));
   view.querySelectorAll('.segs button').forEach((b) => (b.onclick = () => renderAuth(b.dataset.m)));
   if (mode === 'register') bindRegisterExtras();
@@ -680,7 +688,7 @@ async function renderPets() {
   const r = await api('/api/pets');
   view.innerHTML = `
   ${head('My companions', 'マイペット', '飼い主の入院・死亡時の引取先や、以前のペットの遺骨・供養の希望まで登録できます。')}
-  <div class="row" style="margin-bottom:18px"><button class="btn coral" id="add">ペットを登録</button></div>
+  <div class="row" style="margin-bottom:18px;gap:10px"><button class="btn coral" id="add">ペットを登録</button><a class="btn ghost" href="pet.html">余生・火葬・メモリアルグッズについて ↗</a></div>
   <div class="grid2">${r.pets.map((p) => `
     <div class="card pet ${p.alive ? '' : 'past'}">
       <div class="mono">${esc((p.name || '?').slice(0, 1))}</div>

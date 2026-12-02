@@ -94,12 +94,38 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);font-size:12px;color
   .cost{grid-template-columns:1fr}
   .sec{padding:54px 0}
 }
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.opts>div{border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.opts small{font:bold 10px/1.4 var(--latin);letter-spacing:.16em;color:var(--accent)}
+.opts h3{margin:2px 0 4px;font-size:19px}
+.opts p{font-size:13.5px;margin:0}
+.opts .tag{margin-top:auto;padding-top:10px;font-size:12px;font-weight:700;color:#1F6FEB}
+.plan{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:2px solid var(--ink);margin-top:26px}
+.plan>div{padding:18px 20px 0 0}
+.plan b{display:block;font:bold 30px/1 var(--latin);color:#1F6FEB;margin-bottom:10px}
+.plan h3{font-size:18px;margin:0 0 6px}
+.plan p{font-size:13.5px;color:var(--stone)}
+.goods{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
+.gtabs{display:flex;flex-wrap:wrap;gap:6px}
+.gtabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font:13.5px/1.4 var(--sans);cursor:pointer;color:var(--ink)}
+.gtabs button.on{background:#1F6FEB;border-color:#1F6FEB;color:#fff;font-weight:700}
+.gd{margin-top:14px;border:1px solid var(--line);border-top:4px solid var(--coral);border-radius:12px;padding:22px;min-height:210px}
+.gd h3{margin:0 0 8px;font-size:21px}
+.gd p{font-size:14px}
+.gd .chips{margin-top:12px}
+.gflow{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:0;border-top:1px solid var(--line)}
+.gflow li{display:grid;grid-template-columns:2.4em 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.gflow li b{font:bold 18px/1.3 var(--latin);color:var(--accent)}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:15px}
+.faq p{font-size:14px;margin:10px 0 0;color:var(--stone)}
+@media(max-width:860px){.opts{grid-template-columns:1fr 1fr}.plan{grid-template-columns:1fr}.goods{grid-template-columns:1fr;gap:20px}}
 </style>
 </head>
 <body>
 <header class="ph"><div class="pw">
   <a class="logo lplogo" href="index.html">115<i>en.</i></a>
-  <nav><a href="#owners">飼い主の方</a><a href="#stages">いざというとき</a><a href="#track">記録の仕組み</a><a href="#cost">費用</a><a href="#partner">提携先の方</a></nav>
+  <nav><a href="#stages">いざというとき</a><a href="#options">火葬・供養</a><a href="#plan">前もって</a><a href="#track">記録の仕組み</a><a href="#goods">メモリアルグッズ</a><a href="#partner">提携先の方</a></nav>
   <div class="row" style="gap:8px"><a class="btn sm ghost" href="index.html">ログイン</a><a class="btn sm cta" href="index.html#join">無料で登録</a></div>
 </div></header>
 
@@ -155,6 +181,30 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);font-size:12px;color
   </div>
 </div></section>
 
+<section class="sec" id="options"><div class="pw">
+  <div class="eyebrow">SERVICE OPTIONS.</div>
+  <h1>見送り方を、選べる。</h1>
+  <p>家族の考えと予算に合わせて選ぶ。決めるのは急がなくていい。</p>
+  <div class="opts">
+    <div><small>PRIVATE</small><h3>個別火葬</h3><p>一匹ずつ火葬し、遺骨は選んだ骨壺やメモリアルグッズに納めて返す。</p><span class="tag">返骨あり</span></div>
+    <div><small>ATTENDED</small><h3>立会い火葬</h3><p>家族が立ち会い、お別れの時間をとってから火葬する。収骨まで家族で行える。</p><span class="tag">返骨あり・立会い</span></div>
+    <div><small>COMMUNAL</small><h3>合同火葬</h3><p>ほかの子と一緒に火葬し、霊園の合同墓で供養する。</p><span class="tag">返骨なし</span></div>
+    <div><small>MEMORIAL PARK</small><h3>霊園・納骨</h3><p>ペット霊園の個別墓・納骨堂・樹木葬。お参りできる場所を残す。</p><span class="tag">提携霊園による</span></div>
+  </div>
+  <p class="note2">対応できる方法・日程は地域と提携先によって異なる。</p>
+</div></section>
+
+<section class="sec" id="plan"><div class="pw">
+  <div class="eyebrow">PLAN AHEAD.</div>
+  <h1>前もって決めておけば、<br>お別れのときに迷わない。</h1>
+  <div class="plan">
+    <div><b>01</b><h3>見送る時期の目安</h3><p>食欲・痛み・動き・表情を日々アプリに記録。かかりつけと一緒に、生活の質を見ながら考える。</p></div>
+    <div><b>02</b><h3>火葬と供養の希望</h3><p>個別か合同か、立会うか、遺骨をどうするか。希望を登録しておけば、飼い主が不在でもそのとおりに進む。</p></div>
+    <div><b>03</b><h3>かたちの残し方</h3><p>肉球の型、遺骨ペンダント、写真。何を残したいかを先に選んでおく。</p></div>
+  </div>
+  <div class="ctas"><a class="btn cta" href="index.html#join">無料で登録して希望を残す <span>↗</span></a></div>
+</div></section>
+
 <section class="sec blue" id="track"><div class="pw">
   <div class="eyebrow">PET TRACK.</div>
   <div class="trackcard">
@@ -186,6 +236,25 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);font-size:12px;color
   <p class="note2">工程記録の仕組みは設計中。見本の時刻・内容は架空のもの。</p>
 </div></section>
 
+<section class="sec" id="goods"><div class="pw goods">
+  <div>
+    <div class="eyebrow">KEEP THEM CLOSE.</div>
+    <h1>そばに置ける、<br>かたちに残す。</h1>
+    <p>骨壺、遺骨や毛を納めるジュエリー、肉球の型取り、写真のアート。名前や日付を入れて、その子だけのものにする。</p>
+    <ol class="gflow">
+      <li><b>01</b><span>アプリのカタログから選ぶ（火葬の前でも後でも）</span></li>
+      <li><b>02</b><span>名前・日付・写真など、入れる内容を登録</span></li>
+      <li><b>03</b><span>肉球の型取りや遺骨・毛の封入は、火葬の工程の中で提携先が行う</span></li>
+      <li><b>04</b><span>返骨とあわせて届ける。進み具合はペット記録で確認できる</span></li>
+    </ol>
+  </div>
+  <div>
+    <div class="gtabs" id="g-btn"></div>
+    <div class="gd" id="g-d"></div>
+    <p class="note2">カタログと価格は準備中。商品は提携先が製作する。</p>
+  </div>
+</div></section>
+
 <section class="sec" id="cost"><div class="pw">
   <div class="eyebrow">COST.</div>
   <h1>登録は無料。<br>費用は、必要になったときに。</h1>
@@ -207,6 +276,17 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);font-size:12px;color
     <h3 style="margin:0 0 10px">ペットロスの相談</h3>
     <p style="font-size:14px">見送ったあとの気持ちの整理を、相談窓口で受け付ける。必要に応じて専門の相談先へつなぐ。</p>
     <div class="chips" style="margin-top:12px"><span>火葬立会い</span><span>遺骨の保管・希望登録</span><span>納骨・供養</span><span>写真・思い出の記録</span><span>死亡届・登録変更</span></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="pw">
+  <div class="eyebrow">FAQ.</div>
+  <h1>よくある質問。</h1>
+  <div class="faq">
+    <details><summary>戻ってくる遺骨が本当にうちの子のものか、どう確かめられますか。</summary><p>ペットごとにQRを発行し、引取り・火葬・返骨の各工程で読み取って記録する。家族はアプリでその記録を確認できる。</p></details>
+    <details><summary>飼い主が一人暮らしで、入院中に自宅にペットが残されたら？</summary><p>入院の連絡を受けたら、登録された鍵・入室の取り決めにもとづいて自宅を確認し、当日の給水給餌と一時保護先への移送を手配する。</p></details>
+    <details><summary>犬・猫以外も登録できますか。</summary><p>登録はできる。預かり・火葬に対応できる提携先は動物の種類と地域によって異なるため、個別に確認する。</p></details>
+    <details><summary>メモリアルグッズだけ注文できますか。</summary><p>カタログの公開後は、火葬を115en.経由にしていない方も注文できるようにする予定。</p></details>
   </div>
 </div></section>
 
@@ -239,6 +319,19 @@ const show = (i) => {
 };
 btns.onclick = (e) => { const b = e.target.closest('button'); if (b) show(Number(b.dataset.i)); };
 show(1);
+const GOODS = [
+  { k: '骨壺', t: '骨壺・メモリアルボックス', p: '室内に置ける小さな骨壺から、庭に置ける石の骨壺まで。名前と日付を刻める。', c: ['室内用の骨壺', '庭石型の骨壺', '写真付きメモリアルボックス', '名入れ・日付入れ'] },
+  { k: 'ジュエリー', t: 'メモリアルジュエリー', p: '少量の遺骨や毛を納めるペンダント・ブレスレット。いつも身につけて、そばに置ける。', c: ['遺骨ペンダント', '毛を納めるチャーム', '肉球を刻んだペンダント', 'ブレスレット'] },
+  { k: '肉球の型', t: '肉球の型取り', p: 'お別れの前に、肉球や鼻の形をクレイで型取りする。型からチャームにすることもできる。', c: ['クレイの肉球型', '鼻の型取り', '肉球チャーム', 'フレーム入り'] },
+  { k: '写真・アート', t: '写真とアート', p: '写真をもとにした肖像画やフォトブック。毛や遺骨を少量使ったアートも用意する。', c: ['肖像画', 'フォトブック', 'フォトフレーム', '遺骨・毛を使ったアート'] },
+  { k: '屋外の記念', t: '屋外に置く記念', p: '庭やベランダに置ける名入れの記念石・プレート。散歩道だった場所の近くに残す人も多い。', c: ['名入れの記念石', 'メモリアルプレート', '植樹・樹木葬との組合せ'] },
+];
+const gb = document.getElementById('g-btn'), gd = document.getElementById('g-d');
+gb.innerHTML = GOODS.map((g, i) => `<button type="button" data-i="${i}">${esc(g.k)}</button>`).join('');
+const gshow = (i) => { gb.querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i)); const g = GOODS[i];
+  gd.innerHTML = `<h3>${esc(g.t)}</h3><p>${esc(g.p)}</p><div class="chips">${g.c.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`; };
+gb.onclick = (e) => { const b = e.target.closest('button'); if (b) gshow(Number(b.dataset.i)); };
+gshow(1);
 </script>
 </body>
 </html>
