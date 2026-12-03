@@ -417,10 +417,13 @@ const GOODS = [
 // 約束：アコーディオン（クリック・ホバーで開く、自動で切替）
 const acc = document.getElementById('acc'); const pcs = [...acc.children]; let ai = 0, timer;
 const open = (i) => { ai = i; pcs.forEach((p, j) => p.classList.toggle('on', j === i)); };
-pcs.forEach((p, i) => { p.addEventListener('click', () => { open(i); restart(); }); p.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches) { open(i); restart(); } }); });
+let busy = false, stopped = false;
+pcs.forEach((p, i) => p.addEventListener('click', () => { if (busy || i === ai) return; busy = true; open(i); stopped = true; clearInterval(timer); setTimeout(() => (busy = false), 650); }));
 const fit = () => { if (matchMedia('(max-width:960px)').matches) { acc.style.height = ''; return; } const w = acc.clientWidth - (pcs.length - 1) * (96 + 10); acc.style.height = Math.round(w * 9 / 16) + 'px'; };
 fit(); addEventListener('resize', fit);
-const restart = () => { clearInterval(timer); timer = setInterval(() => open((ai + 1) % pcs.length), 6000); }; restart();
+const restart = () => { clearInterval(timer); if (!stopped) timer = setInterval(() => open((ai + 1) % pcs.length), 6000); };
+acc.addEventListener('mouseenter', () => clearInterval(timer)); acc.addEventListener('mouseleave', restart);
+restart();
 // いざというとき
 const btns = document.getElementById('stages-btn'), out = document.getElementById('stages-d');
 btns.innerHTML = STAGES.map((s, i) => `<button type="button" data-i="${i}"><b>0${i + 1}</b>${esc(s.k)}</button>`).join('');
