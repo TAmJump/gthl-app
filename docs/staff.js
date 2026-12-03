@@ -50,7 +50,7 @@ async function render() {
   const s = await api('/api/staff/summary');
   view.innerHTML = `
   <div class="row" style="justify-content:space-between;margin-bottom:20px">
-    <div><b style="font:600 24px/1 var(--latin)">115<i style="font-style:normal;color:var(--coral)">en.</i></b> <span class="small muted">職員管理画面</span></div>
+    <div><b style="font:600 24px/1 var(--latin)">Goto<i style="font-style:normal;color:#E9A23B">Link</i></b> <span class="small muted">職員管理画面</span></div>
     <div class="row"><span class="small muted">${esc(me.name)}（${me.role === 'admin' ? '管理者' : '職員'}）</span><button class="btn sm ghost" id="out">ログアウト</button></div>
   </div>
   <div class="grid3" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:22px">

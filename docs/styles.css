@@ -600,3 +600,10 @@ body.guest .hero{max-width:1180px;margin:0 auto;padding:44px clamp(18px,4vw,60px
 input:focus,select:focus,textarea:focus{outline:2px solid rgba(246,187,96,.45);border-color:var(--navy)}
 .rail a.active::before{background:var(--yellow)}
 .note{border-left-color:var(--yellow)}
+/* GotoLink ロゴ */
+.brand b i,.topbrand b i,.lplogo i{color:#E9A23B!important}
+.lplogo{letter-spacing:-.03em}
+.lpbrand{display:inline-flex;flex-direction:column;gap:4px;line-height:1}
+.lpbrand small{font:500 10.5px/1.2 var(--sans);color:var(--stone);letter-spacing:0}
+.lp.band .hnode small{color:var(--navy)}
+@media(max-width:860px){.lphead{flex-wrap:wrap;row-gap:10px}.lphead>.row{width:100%;justify-content:flex-start}.lpbrand small{white-space:nowrap}}

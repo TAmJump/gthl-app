@@ -109,7 +109,7 @@ const PAGE = { cert: ['01', 'cert', 'var(--coral-soft)'], support: ['02', 'suppo
 let currentKey = 'home';
 const head = (eyebrow, title, lead = '') => {
   const [no, img, blk] = PAGE[currentKey] || ['', '', ''];
-  return `<div class="topbrand"><b>115<i>en.</i></b><span class="small muted">GO TO HAPPY LIFE</span></div>
+  return `<div class="topbrand"><b>Goto<i>Link</i></b><span class="small muted">運営：NPO法人 GO TO HAPPY LIFE</span></div>
    <div class="pagehead"><div><div class="no">${no ? no + ' / ' : ''}${eyebrow}</div><h1>${title}</h1>${lead ? `<p class="muted">${lead}</p>` : ''}</div>
    ${PAGE_PICT[currentKey] ? `<span class="headpict">${pict(PAGE_PICT[currentKey][0], PAGE_PICT[currentKey][1], 'xl')}</span>` : ''}</div>`;
 };
@@ -209,8 +209,8 @@ const PACKS = [
   { k: '就労支援', ic: '23', to: '協力雇用主・支援団体・自治体', what: '公的制度の期間後の連絡先・生活支援、雇用主との連携', gain: '制度が切れた後も雇用を続けられる' },
 ];
 const pick = (list, i, render) => `<div class="pick">${list.map((s, j) => `<button type="button" data-i="${j}" class="${j === i ? 'on' : ''}">${pict(s.ic, 0, 'sm')}<span>${esc(s.k)}</span></button>`).join('')}</div><div class="pickd">${render(list[i])}</div>`;
-const sceneD = (s) => `<dl class="kv"><dt>求める側</dt><dd>${esc(s.who)}</dd><dt>求められること</dt><dd>${esc(s.ask)}</dd><dt>115en.がすること</dt><dd>${esc(s.we)}</dd><dt>費用</dt><dd><b class="zero">本人 ¥0</b>　${esc(s.pay)}</dd></dl>`;
-const personD = (s) => `<dl class="kv"><dt>よくある事情</dt><dd>${esc(s.why)}</dd><dt>既存の制度</dt><dd>${esc(s.sys)}</dd><dt>115en.の役割</dt><dd>${esc(s.we)}</dd></dl>`;
+const sceneD = (s) => `<dl class="kv"><dt>求める側</dt><dd>${esc(s.who)}</dd><dt>求められること</dt><dd>${esc(s.ask)}</dd><dt>GotoLinkがすること</dt><dd>${esc(s.we)}</dd><dt>費用</dt><dd><b class="zero">本人 ¥0</b>　${esc(s.pay)}</dd></dl>`;
+const personD = (s) => `<dl class="kv"><dt>よくある事情</dt><dd>${esc(s.why)}</dd><dt>既存の制度</dt><dd>${esc(s.sys)}</dd><dt>GotoLinkの役割</dt><dd>${esc(s.we)}</dd></dl>`;
 function bindPick(root, list, render) {
   root.addEventListener('click', (e) => {
     const b = e.target.closest('.pick button'); if (!b) return;
@@ -224,7 +224,7 @@ function renderAuth(mode = 'register') {
   document.body.classList.add('guest');
   view.innerHTML = `
   <header class="lphead">
-    <b class="lplogo">115<i>en.</i></b>
+    <span class="lpbrand"><b class="lplogo">Goto<i>Link</i></b><small>運営：NPO法人 GO TO HAPPY LIFE</small></span>
     <nav class="lpnav">
       <button data-go="lp-how">仕組み</button><button data-go="lp-scene">場面</button><button data-go="lp-people">対象</button>
       <button data-go="lp-fields">支援</button><a class="navlink" href="pet.html">ペット</a><button data-go="lp-cert">証明書</button>
@@ -234,7 +234,7 @@ function renderAuth(mode = 'register') {
   <section class="hero" id="join">
     <div class="stack" style="gap:0">
       <div class="eyebrow">QUESTION THE STANDARD.</div>
-      <h1 style="margin-top:18px">保証人を求められたら、<br>まず、<span class="lplogo inl">115<i>en.</i></span>へ。</h1>
+      <h1 style="margin-top:18px">保証人を求められたら、<br>まず、<span class="lplogo inl">Goto<i>Link</i></span>へ。</h1>
       <div class="zeroband"><b>¥0</b><span>本人の費用はかかりません。<br>費用は、受け入れる側が負担する仕組み。</span></div>
       <p>病院・施設・家主・企業が求める「身元保証」を、本人確認・緊急連絡・生活支援・死後事務に分けて引き受けます。年齢、国籍、家族構成、これまでの人生を問わず登録できます。</p>
       <div class="scenebox" id="heroScene">
@@ -282,11 +282,11 @@ function renderAuth(mode = 'register') {
   <section class="lp band" id="lp-how">
     <div class="eyebrow">HOW IT WORKS.</div>
     <h1>本人は無料。<br>費用は、受け入れる側が。</h1>
-    <p>保証人を必要としているのは、受け入れる側。だから費用も、受け入れる側が負担する。お金の保証は保険会社へ、人の手が要る部分は115en.が引き受けます。</p>
+    <p>保証人を必要としているのは、受け入れる側。だから費用も、受け入れる側が負担する。お金の保証は保険会社へ、人の手が要る部分はGotoLinkが引き受けます。</p>
     <div class="how">
       <div class="hnode"><small>PERSON</small><strong>本人</strong><span>無料で登録<br>本人確認・連絡先・意思</span><em>¥0</em></div>
       <div class="harrow">→<small>QRで照会</small></div>
-      <div class="hnode core"><small>115en.</small><strong>確認・連絡・支援</strong><span>本人確認／24時間の緊急連絡<br>入退院・手続き／死後事務</span></div>
+      <div class="hnode core"><small>GotoLink</small><strong>確認・連絡・支援</strong><span>本人確認／24時間の緊急連絡<br>入退院・手続き／死後事務</span></div>
       <div class="harrow">←<small>利用料</small></div>
       <div class="hnode"><small>ACCEPTOR</small><strong>受け入れる側</strong><span>病院・施設・家主<br>企業・学校</span><em>費用負担</em></div>
       <div class="hins"><small>INSURER</small><strong>保険会社</strong><span>未払い・原状回復・損害の補填（金銭の保証）</span></div>
@@ -295,21 +295,21 @@ function renderAuth(mode = 'register') {
       <li><b>01</b>受け入れる側が契約し、書類に登録用QRを入れる</li>
       <li><b>02</b>本人がQRから無料登録（約5分）</li>
       <li><b>03</b>受け入れる側が証明書を照会し、受け入れが決まる</li>
-      <li><b>04</b>入院・退去・死亡などのときに115en.が動く</li>
+      <li><b>04</b>入院・退去・死亡などのときにGotoLinkが動く</li>
     </ol>
   </section>
 
   <section class="lp" id="lp-scene">
     <div class="eyebrow">EVERY SCENE.</div>
     <h1>住む。働く。治す。<br>学ぶ。暮らす。亡くなる。</h1>
-    <p>身元保証を求められる場面は、この6つに集約できます。場面を選ぶと、求める側・115en.がすること・費用の負担者を表示します。</p>
+    <p>身元保証を求められる場面は、この6つに集約できます。場面を選ぶと、求める側・GotoLinkがすること・費用の負担者を表示します。</p>
     <div class="scenebox wide" id="sceneBox">${pick(SCENES, 1, sceneD)}</div>
   </section>
 
   <section class="lp band" id="lp-people">
     <div class="eyebrow">PEOPLE, NOT LABELS.</div>
     <h1>保証人がいない理由は、<br>年齢ではない。</h1>
-    <p>頼れる人がいない、または頼れない事情がある。既存の制度は対象者ごとに縦割りで、期間も短い。115en.は制度を置き換えず、制度の前後と隙間をつなぎます。</p>
+    <p>頼れる人がいない、または頼れない事情がある。既存の制度は対象者ごとに縦割りで、期間も短い。GotoLinkは制度を置き換えず、制度の前後と隙間をつなぎます。</p>
     <div class="scenebox wide onband" id="peopleBox">${pick(PEOPLE, 0, personD)}</div>
     <aside>現役の暴力団員・反社会的勢力に該当する方は対象外です。暴力団を離脱した方は、警察・暴力追放運動推進センターが離脱を確認した場合に限り受け付けます。犯罪歴は、それだけを理由にお断りしません。</aside>
   </section>
@@ -327,7 +327,7 @@ function renderAuth(mode = 'register') {
     <div class="lp2">
       <div>
         <h1>受け入れる側の、<br>不安を引き受ける。</h1>
-        <p>保証人がいないことだけを理由に入院・入所を拒むことは、医師法19条等に抵触します（厚生労働省通知）。断る代わりに、115en.を契約に組み込んでください。</p>
+        <p>保証人がいないことだけを理由に入院・入所を拒むことは、医師法19条等に抵触します（厚生労働省通知）。断る代わりに、GotoLinkを契約に組み込んでください。</p>
         <div class="row" style="gap:8px;margin-top:18px"><a class="btn cta" href="mailto:info@115en.com?subject=${encodeURIComponent('法人・施設向けサービスについて')}">お問い合わせ <span>↗</span></a></div>
         <p class="small muted" style="margin-top:12px">料金は登録者あたりの月額、または受け入れ1件あたり。実証で実数を取ってから個別にお見積りします。</p>
       </div>
@@ -370,7 +370,7 @@ function renderAuth(mode = 'register') {
       <div>
         <h1>一つの窓口。<br>それぞれの専門性。</h1>
         <p>すべてを一つの組織で行うのではなく、必要な業務を適切な専門職へつなぎます。</p>
-        <div class="hub"><strong>115<i>en.</i></strong><small>生活支援・総合連携窓口</small></div>
+        <div class="hub"><strong>Goto<i>Link</i></strong><small>生活支援・総合連携窓口</small></div>
         <div class="connector">↓</div>
         <div class="network">医療　／　救急　／　看護　／　介護</div>
       </div>
@@ -399,7 +399,7 @@ function renderAuth(mode = 'register') {
         </div>
       </div>
       <div class="certificate">
-        <div class="certhead"><strong class="lplogo">115<i>en.</i></strong><small>SAMPLE / 民間発行</small></div>
+        <div class="certhead"><strong class="lplogo">Goto<i>Link</i></strong><small>SAMPLE / 民間発行</small></div>
         <small class="k">VERIFIED MEMBERSHIP CERTIFICATE</small>
         <h3>本人確認・登録証明書</h3>
         <div class="certstatus">✓ 本人確認済み（見本）</div>
@@ -432,7 +432,7 @@ function renderAuth(mode = 'register') {
     <p>病院・介護施設・企業で共通して使える国認定の身元保証証明書は、これまでの調査では確認できていません。公的個人認証と民間の保証契約は別のものです。</p>
     <div class="flow">
       <div class="hub"><strong>JPKI</strong><small>公的個人認証・デジタル庁API（導入予定）</small></div><div class="connector">→</div>
-      <div class="hub"><strong>115<i>en.</i></strong><small>本人確認・契約管理・民間証明書発行</small></div><div class="connector">→</div>
+      <div class="hub"><strong>Goto<i>Link</i></strong><small>本人確認・契約管理・民間証明書発行</small></div><div class="connector">→</div>
       <div class="hub"><strong>病院・介護施設・企業</strong><small>QRで照会</small></div>
     </div>
     <h3 style="margin-top:28px">社会実装ロードマップ</h3>
@@ -483,7 +483,7 @@ async function renderHome() {
   const verified = me.identity_status === 'verified';
   const cert = store.get('gthl-cert');
   view.innerHTML = `
-  <div class="topbrand"><b>115<i>en.</i></b><span class="small muted">GO TO HAPPY LIFE</span></div>
+  <div class="topbrand"><b>Goto<i>Link</i></b><span class="small muted">運営：NPO法人 GO TO HAPPY LIFE</span></div>
   <section class="bento">
     <div class="tile t-hello">
       <div class="stack" style="gap:12px">
@@ -544,7 +544,7 @@ async function renderCert() {
   ${head('Digital identity', 'デジタル証明書', '本人確認・登録の事実だけを示す無料の証明書。照会用QRは期限付きで、再発行すると前の証明書は失効します。')}
   <div class="grid2">
     <div class="cert">
-      <div class="head"><div><div class="eyebrow">115en. / Member certificate</div><div class="no">本人確認・登録証明書</div></div><span class="no">${active ? esc(active.id) : '未発行'}</span></div>
+      <div class="head"><div><div class="eyebrow">GotoLink / Member certificate</div><div class="no">本人確認・登録証明書</div></div><span class="no">${active ? esc(active.id) : '未発行'}</span></div>
       <div class="nm">${esc(me.name)}</div>
       <div class="no">${esc(me.id)}</div>
       <dl>
