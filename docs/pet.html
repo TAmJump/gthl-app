@@ -63,8 +63,8 @@ header.main nav a:hover{border-bottom-color:var(--yellow)}
 .navy .lead,.navy p{color:rgba(255,255,255,.9)}
 /* 約束：アコーディオン */
 .acc{display:flex;gap:10px;height:460px}
-.acc .pc{position:relative;flex:0 0 96px;border-radius:10px;overflow:hidden;cursor:pointer;transition:flex .6s cubic-bezier(.4,0,.2,1)}
-.acc .pc.on{flex:1 1 auto;cursor:default}
+.acc .pc{position:relative;flex:0 0 96px;border-radius:10px;overflow:hidden;cursor:pointer;transition:flex-basis .6s cubic-bezier(.4,0,.2,1)}
+.acc .pc.on{cursor:default}
 .acc .pc .ph{position:absolute;inset:0;border-radius:0}
 .acc .pc::after{content:"";position:absolute;inset:0;background:rgba(10,67,105,.62);transition:opacity .5s}
 .acc .pc.on::after{opacity:0}
@@ -415,16 +415,20 @@ const GOODS = [
   { k: '写真・アート', t: '写真とアート', p: '写真をもとにした肖像画やフォトブック。毛や遺骨を少量使ったアートも用意する。', c: ['肖像画', 'フォトブック', 'フォトフレーム', '遺骨・毛を使ったアート'] },
   { k: '屋外の記念', t: '屋外に置く記念', p: '庭やベランダに置ける名入れの記念石・プレート。散歩道だった場所の近くに残す人も多い。', c: ['名入れの記念石', 'メモリアルプレート', '植樹・樹木葬との組合せ'] },
 ];
-// 約束：アコーディオン（クリック・ホバーで開く、自動で切替）
-const acc = document.getElementById('acc'); const pcs = [...acc.children]; let ai = 0, timer;
-const open = (i) => { ai = i; pcs.forEach((p, j) => p.classList.toggle('on', j === i)); };
-let busy = false, stopped = false;
-pcs.forEach((p, i) => p.addEventListener('click', () => { if (busy || i === ai) return; busy = true; open(i); stopped = true; clearInterval(timer); setTimeout(() => (busy = false), 650); }));
-const fit = () => { if (matchMedia('(max-width:960px)').matches) { acc.style.height = ''; return; } const w = acc.clientWidth - (pcs.length - 1) * (96 + 10); acc.style.height = Math.round(w * 9 / 16) + 'px'; };
-fit(); addEventListener('resize', fit);
+// 約束：アコーディオン。幅は毎回 px で計算して指定（auto との行き来で幅が崩れるのを防ぐ）
+const acc = document.getElementById('acc'); const pcs = [...acc.children]; let ai = 0, timer = null, busy = false, stopped = false;
+const NARROW = 96, GAP = 10, mobile = () => matchMedia('(max-width:960px)').matches;
+const layout = () => {
+  if (mobile()) { acc.style.height = ''; pcs.forEach((p) => (p.style.flexBasis = '')); return; }
+  const wide = acc.clientWidth - (pcs.length - 1) * (NARROW + GAP);
+  acc.style.height = Math.round(wide * 9 / 16) + 'px';
+  pcs.forEach((p, j) => (p.style.flexBasis = (j === ai ? wide : NARROW) + 'px'));
+};
+const open = (i) => { if (busy || i === ai) return; busy = true; ai = i; pcs.forEach((p, j) => p.classList.toggle('on', j === i)); layout(); setTimeout(() => (busy = false), 650); };
+pcs.forEach((p, i) => p.addEventListener('click', () => { stopped = true; clearInterval(timer); open(i); }));
 const restart = () => { clearInterval(timer); if (!stopped) timer = setInterval(() => open((ai + 1) % pcs.length), 6000); };
 acc.addEventListener('mouseenter', () => clearInterval(timer)); acc.addEventListener('mouseleave', restart);
-restart();
+addEventListener('resize', layout); layout(); restart();
 // いざというとき
 const btns = document.getElementById('stages-btn'), out = document.getElementById('stages-d');
 btns.innerHTML = STAGES.map((s, i) => `<button type="button" data-i="${i}"><b>0${i + 1}</b>${esc(s.k)}</button>`).join('');
