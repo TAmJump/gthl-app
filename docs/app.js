@@ -225,6 +225,22 @@ function renderAuth(mode = 'register') {
   const U = window.UIDX, UB = U.landingBlocks();
   view.innerHTML = `
   ${U.pubHead('')}
+  <section class="impact gl-impact">
+    <div class="inner">
+      <div class="top">
+        <h1>GOTOLIFE.</h1>
+        <ul class="icons" aria-label="事業領域">
+          <li><img src="img/guarantee.svg" alt="" width="640" height="540"><b>GUARANTEE</b></li>
+          <li><img src="img/lifelong.svg" alt="" width="640" height="540"><b>LIFE SUPPORT</b></li>
+          <li><img src="img/guardian.svg" alt="" width="640" height="540"><b>GUARDIANSHIP</b></li>
+        </ul>
+      </div>
+      <svg class="line" viewBox="0 0 1200 120" aria-hidden="true"><path d="M0 70H566M634 70H1200M600 104L570 72C553 55 563 30 585 31C594 32 600 40 600 47C600 40 606 32 615 31C637 30 647 55 630 72Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+      <p class="tag"><span>あなたの存在に、</span><span class="big">保証人は必要ですか。</span></p>
+      <div class="acts"><button type="button" class="btn cta" data-go="join">無料で登録する <span>↓</span></button></div>
+      <div class="base"><span>NERIMA</span><small>身元保証 · 終身サポート · 後見</small></div>
+    </div>
+  </section>
   <section class="hero uidhero" id="join">
     <div class="stack gl-intro" style="gap:0">
       <div class="eyebrow">GOTOLIFE ｜ 身元保証・終身サポート・後見</div>
@@ -459,6 +475,13 @@ ${UB.biz}
     <div><b>CONNECT.</b><p>医療・介護・専門性をつなぐ。</p></div>
     <div><b>FAIR.</b><p>すべての人に、公平な選択肢を。</p></div>
     <div><b>LIFE WITHOUT BARRIERS.</b><p>生きることに、障壁をつくらない。</p></div>
+  </section>
+
+  <section class="lp netwrap" id="lp-network">
+    <div class="eyebrow">NETWORK.</div>
+    <h1>練馬区のネットワーク</h1>
+    <p>病院・救急、在宅診療・訪問看護、介護、経営支援。練馬区の中で必要な専門家へつなぐネットワークが、GOTOLIFE の土台です。</p>
+    <div class="netgrid"><div class=""><small>HOSPITAL & EMERGENCY</small><b>病院・救急</b><span>地域の病院・救急と、入退院・搬送の情報でつながる</span></div><div class=""><small>HOME MEDICAL CARE</small><b>在宅診療・訪問看護</b><span>医療法人社団コンパス（みなし訪問看護）</span></div><div class=""><small>CARE</small><b>介護・施設</b><span>グループホーム・介護事業所の運営支援（さかえケアサービス）</span></div><div class="me"><small>GOTOLIFE</small><b>身元保証・終身サポート</b><span>NPO法人 GO TO HAPPY LIFE</span></div><div class="core"><strong>NERIMA</strong><em>練馬区のネットワーク</em></div><div class=""><small>MANAGEMENT & DX</small><b>経営支援・DX</b><span>株式会社GMS／ｍやるゼ！</span></div><div class=""><small>PROFESSIONALS</small><b>士業・後見</b><span>弁護士・司法書士・税理士・社会保険労務士</span></div><div class=""><small>LIFE & TOWN</small><b>生活・地域</b><span>住まい・ペット・雇用・地域の企業</span></div><div class=""><small>PUBLIC</small><b>行政・地域包括</b><span>制度の情報と、相談窓口との連携</span></div></div>
   </section>
 
   <section class="lp lpend">
