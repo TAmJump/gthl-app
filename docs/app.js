@@ -222,32 +222,11 @@ function bindPick(root, list, render) {
 
 function renderAuth(mode = 'register') {
   document.body.classList.add('guest');
+  const U = window.UIDX, UB = U.landingBlocks();
   view.innerHTML = `
-  <header class="lphead">
-    <span class="lpbrand"><b class="lplogo">Goto<i>Link</i></b><small>運営：NPO法人 GO TO HAPPY LIFE</small></span>
-    <nav class="lpnav">
-      <button data-go="lp-how">仕組み</button><button data-go="lp-scene">場面</button><button data-go="lp-people">対象</button>
-      <button data-go="lp-fields">支援</button><a class="navlink" href="pet.html">ペット</a><button data-go="lp-cert">証明書</button>
-    </nav>
-    <div class="row" style="gap:8px"><button class="btn sm ghost bizlink" data-go="lp-biz">法人・施設の方</button><button class="btn sm ghost" data-login>ログイン</button><button class="btn sm cta" data-go="join">無料ではじめる</button></div>
-  </header>
-  <section class="hero" id="join">
-    <div class="stack" style="gap:0">
-      <div class="eyebrow">QUESTION THE STANDARD.</div>
-      <h1 style="margin-top:18px">保証人を求められたら、<br>まず、<span class="lplogo inl">Goto<i>Link</i></span>へ。</h1>
-      <div class="zeroband"><b>¥0</b><span>本人の費用はかかりません。<br>費用は、受け入れる側が負担する仕組み。</span></div>
-      <p>病院・施設・家主・企業が求める「身元保証」を、本人確認・緊急連絡・生活支援・死後事務に分けて引き受けます。年齢、国籍、家族構成、これまでの人生を問わず登録できます。</p>
-      <div class="scenebox" id="heroScene">
-        <div class="k">どの場面で求められましたか？</div>
-        ${pick(SCENES, 0, sceneD)}
-      </div>
-      <div class="metrics speed">
-        <div><small class="k">REGISTER</small><b>¥0</b><small>本人の登録・本人確認・基本証明書</small></div>
-        <div><small class="k">CERTIFICATE</small><b>5<span>min</span></b><small>保証証明書の最短発行目標</small></div>
-        <div><small class="k">RESPONSE</small><b>30<span>min</span></b><small>支援業務の着手目標</small></div>
-      </div>
-      <p class="micro">時間は設計目標であり、到着・完了を約束するものではありません。金銭の保証は提携する保険会社の商品で行います。</p>
-    </div>
+  ${U.pubHead('')}
+  <section class="hero uidhero" id="join">
+    <div class="stack" style="gap:0">${UB.hero}</div>
     <div class="formwrap"><div class="card">
       <div class="segs"><button type="button" data-m="register" class="${mode === 'register' ? 'on' : ''}">無料登録</button><button type="button" data-m="login" class="${mode === 'login' ? 'on' : ''}">ログイン</button></div>
       ${mode === 'register' ? `
@@ -277,6 +256,34 @@ function renderAuth(mode = 'register') {
         <button class="btn" type="submit">ログイン</button>
       </form>`}
     </div></div>
+  </section>
+
+${UB.sections}
+
+  <section class="lp gl-sec" id="lp-gotolink">
+    <div class="gl-grid">
+    <div class="stack gl-intro" style="gap:0">
+      <div class="eyebrow">GotoLink ｜ 身元保証・終身サポート</div>
+      <h1 style="margin-top:18px">保証人を求められたら、<br>まず、<span class="lplogo inl">Goto<i>Link</i></span>へ。</h1>
+      <div class="zeroband"><b>¥0</b><span>本人の費用はかかりません。<br>費用は、受け入れる側が負担する仕組み。</span></div>
+      <p>病院・施設・家主・企業が求める「身元保証」を、本人確認・緊急連絡・生活支援・死後事務に分けて引き受けます。年齢、国籍、家族構成、これまでの人生を問わず登録できます。</p>
+      <div class="scenebox" id="heroScene">
+        <div class="k">どの場面で求められましたか？</div>
+        ${pick(SCENES, 0, sceneD)}
+      </div>
+      <div class="metrics speed">
+        <div><small class="k">REGISTER</small><b>¥0</b><small>本人の登録・本人確認・基本証明書</small></div>
+        <div><small class="k">CERTIFICATE</small><b>5<span>min</span></b><small>保証証明書の最短発行目標</small></div>
+        <div><small class="k">RESPONSE</small><b>30<span>min</span></b><small>支援業務の着手目標</small></div>
+      </div>
+      <p class="micro">時間は設計目標であり、到着・完了を約束するものではありません。金銭の保証は提携する保険会社の商品で行います。</p>
+    </div>
+      <div class="gl-side">
+        <div class="gl-badge">${U.uic('guarantee','xl')}<b>UNIVERSAL ID の上で動く<br>身元保証サービス</b><span>同じIDで、証明書・緊急連絡・生活支援・生前死後の希望・ペットまで。</span></div>
+        <a class="btn cta" href="#/" data-jump="join">GotoLink に無料登録 <span>↗</span></a>
+        <a class="btn ghost" href="#/features/guarantee">機能の詳細</a>
+      </div>
+    </div>
   </section>
 
   <section class="lp band" id="lp-how">
@@ -338,6 +345,8 @@ function renderAuth(mode = 'register') {
       <p>入社時の健診と本人確認を同じ日に。在職中の入院、ペットの預け先と余生、死後事務まで。給与だけでなく「ここで働き続ける理由」になる福利厚生です。健診結果の共有は本人の同意が前提です。</p>
     </div>
   </section>
+
+${UB.biz}
 
   <section class="lp" id="lp-fields">
     <div class="eyebrow">240 SUPPORTS.</div>
@@ -456,12 +465,13 @@ function renderAuth(mode = 'register') {
     <button class="btn cta" data-go="join" style="max-width:340px;width:100%">無料ではじめる <span>↗</span></button>
     <p class="small muted" style="margin-top:22px">NPO法人 GO TO HAPPY LIFE（現登記名 特定非営利活動法人 日本在宅看護普及会）／お問い合わせ info@115en.com／<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></p>
   </section>`;
+  U.bindCardSwatch($('#heroSw'), $('#heroCard'));
+  bindJumps(mode);
   bindPick($('#heroScene'), SCENES, sceneD);
   bindPick($('#sceneBox'), SCENES, sceneD);
   bindPick($('#peopleBox'), PEOPLE, personD);
   view.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth' })));
   view.querySelectorAll('[data-field]').forEach((b) => (b.onclick = () => (b.dataset.field === 'ペット' ? (location.href = 'pet.html') : openField(b.dataset.field))));
-  view.querySelectorAll('[data-login]').forEach((b) => (b.onclick = () => { renderAuth('login'); document.getElementById('join').scrollIntoView(); }));
   view.querySelectorAll('.segs button').forEach((b) => (b.onclick = () => renderAuth(b.dataset.m)));
   if (mode === 'register') bindRegisterExtras();
   bindSubmit($('#f'), async (o) => {
@@ -863,6 +873,8 @@ async function renderAccount() {
 function renderMenu() {
   view.innerHTML = `${head('Menu', 'その他')}
   <div class="bento">
+    <a class="tile t-c paper" href="#/id"><span class="k">ID</span><h3>マイID</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('08', 0, 'lg')}</span></a>
+    <a class="tile t-c gold" href="#/demo"><span class="k">DEMO</span><h3>デモ</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('06', 0, 'lg')}</span></a>
     <a class="tile t-c plum" href="#/pets"><span class="k">03</span><h3>マイペット</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('24', 0, 'lg')}</span></a>
     <a class="tile t-c paper" href="#/contracts"><span class="k">05</span><h3>契約の管理</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('14', 1, 'lg')}</span></a>
     <a class="tile t-c rose" href="#/donate"><span class="k">06</span><h3>活動を支援</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('17', 0, 'lg')}</span></a>
@@ -870,8 +882,56 @@ function renderMenu() {
   </div>`;
 }
 
+
+// ---------------- UNIVERSAL ID：公開ページ・ジャンプ ----------------
+function bindJumps() {
+  view.querySelectorAll('[data-jump]').forEach((b) => (b.onclick = (e) => {
+    e.preventDefault();
+    const target = b.dataset.jump, m = b.dataset.mode;
+    if (token && target === 'join') { location.hash = '#/'; return; }
+    if ((location.hash || '#/') === '#/' || location.hash === '') {
+      if (m === 'login') renderAuth('login');
+      const el = document.getElementById(target); if (el) el.scrollIntoView({ behavior: 'smooth' });
+    } else { store.set('gthl-jump', JSON.stringify([target, m || ''])); location.hash = '#/'; }
+  }));
+}
+function afterJump() {
+  const j = store.get('gthl-jump'); if (!j) return;
+  store.del('gthl-jump');
+  try { const [t, m] = JSON.parse(j); if (m === 'login') renderAuth('login'); setTimeout(() => { const el = document.getElementById(t); if (el) el.scrollIntoView(); }, 30); } catch (e) { /* noop */ }
+}
+const PUBLIC = { features: 1, pricing: 1, partners: 1, demo: 1, security: 1 };
+function renderPublic(key) {
+  const U = window.UIDX, parts = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
+  const html = key === 'features' ? U.pageFeatures(parts[1]) : key === 'pricing' ? U.pagePricing() : key === 'partners' ? U.pagePartners() : key === 'security' ? U.pageSecurity() : U.pageDemo();
+  view.innerHTML = html;
+  if (token) { const h = view.querySelector('.uidhead'); if (h) h.remove(); }
+  bindJumps();
+  if (key === 'demo') {
+    const re = () => { const t = new URLSearchParams(location.hash.split('?')[1] || '').get('t') || 'card'; renderPublic('demo'); window.scrollTo(0, window.__dy || 0); return t; };
+    const main = view.querySelector('.demo');
+    U.bindDemo(main, () => { window.__dy = window.scrollY; re(); });
+  }
+  const lf = view.querySelector('#leadf');
+  if (lf) lf.onsubmit = (e) => {
+    e.preventDefault();
+    const o = Object.fromEntries(new FormData(lf));
+    const label = { org: '法人名', person: 'ご担当者', contact: '連絡先', industry: '業種', users: '利用人数', doors: '施設数・扉数', vendor: '既存の端末', feature: '関心のある機能', memo: '課題・導入希望時期' };
+    const body = Object.keys(label).map((k) => `${label[k]}：${o[k] || ''}`).join('\n');
+    location.href = 'mailto:info@115en.com?subject=' + encodeURIComponent('UNIVERSAL ID 導入・提携の相談') + '&body=' + encodeURIComponent(body);
+  };
+}
+async function renderMyId() {
+  const d = store.get('uid-design') || 'navy';
+  view.innerHTML = `${head('My ID', 'マイID')}${window.UIDX.pageMyId(me, d)}`;
+  view.querySelector('#mysw').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    store.set('uid-design', b.dataset.k); renderMyId();
+  });
+}
+
 // ---------------- ルーター ----------------
-const ROUTES = { home: renderHome, cert: renderCert, support: renderSupport, pets: renderPets, wishes: renderWishes, contracts: renderContracts, donate: renderDonate, account: renderAccount, menu: renderMenu };
+const ROUTES = { id: renderMyId, home: renderHome, cert: renderCert, support: renderSupport, pets: renderPets, wishes: renderWishes, contracts: renderContracts, donate: renderDonate, account: renderAccount, menu: renderMenu };
 
 async function render() {
   const key = (location.hash.replace(/^#\/?/, '').split(/[?/]/)[0]) || 'home';
@@ -880,13 +940,15 @@ async function render() {
   if (!token) {
     nav.forEach((n) => n.classList.add('hidden'));
     $('.app').style.display = 'block';
-    return renderAuth();
+    if (PUBLIC[key]) { document.body.classList.add('guest'); renderPublic(key); window.scrollTo(0, 0); return; }
+    renderAuth(); afterJump(); return;
   }
   document.body.classList.remove('guest');
   $('.app').style.display = '';
   nav.forEach((n) => n.classList.remove('hidden'));
   document.querySelectorAll('[data-r]').forEach((a) => a.classList.toggle('active', a.dataset.r === key));
   try {
+    if (PUBLIC[key]) { renderPublic(key); window.scrollTo(0, 0); return; }
     await (ROUTES[key] || renderHome)();
     window.scrollTo(0, 0);
   } catch (e) {

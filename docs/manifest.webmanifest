@@ -1,6 +1,6 @@
 {
-  "name": "GotoLink（NPO法人 GO TO HAPPY LIFE）",
-  "short_name": "GotoLink",
+  "name": "UNIVERSAL ID ― GotoLink",
+  "short_name": "UNIVERSAL ID",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
