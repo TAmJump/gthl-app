@@ -487,7 +487,7 @@ ${UB.biz}
   <section class="lp lpend">
     <h1>あなたの人生に、<br>新しい選択肢を。</h1>
     <button class="btn cta" data-go="join" style="max-width:340px;width:100%">無料ではじめる <span>↗</span></button>
-    <p class="small muted" style="margin-top:22px">NPO法人 GO TO HAPPY LIFE（現登記名 特定非営利活動法人 日本在宅看護普及会）／お問い合わせ info@115en.com／<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></p>
+    <p class="small muted" style="margin-top:22px">特定非営利活動法人 GO TO HAPPY LIFE／お問い合わせ info@115en.com／<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></p>
   </section>`;
   U.bindCardSwatch($('#heroSw'), $('#heroCard'));
   bindJumps(mode);

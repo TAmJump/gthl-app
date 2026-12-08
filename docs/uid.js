@@ -98,7 +98,7 @@ function pubHead(active) {
     <div class="row" style="gap:8px"><a class="btn sm ghost" href="#/" data-jump="join" data-mode="login">ログイン</a><a class="btn sm cta" href="#/" data-jump="join">無料ではじめる</a></div>
   </header>`;
 }
-const pubFoot = () => `<section class="lp lpend uidfoot"><p class="small muted">GotoLink（UNIVERSAL ID）は構想・限定試験の段階。国の身分証明書・保険証の代替ではない。表示している連携先・端末は想定であり、提携済みを示すものではない。<br>GOTOLIFE（GotoLink／GotoLink Animal）運営：NPO法人 GO TO HAPPY LIFE（現登記名 特定非営利活動法人 日本在宅看護普及会）／お問い合わせ info@115en.com／<a href="#/security">安全と準備中の方針</a>・<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></p></section>`;
+const pubFoot = () => `<section class="lp lpend uidfoot"><p class="small muted">GotoLink（UNIVERSAL ID）は構想・限定試験の段階。国の身分証明書・保険証の代替ではない。表示している連携先・端末は想定であり、提携済みを示すものではない。<br>GOTOLIFE（GotoLink／GotoLink Animal）運営：特定非営利活動法人 GO TO HAPPY LIFE／お問い合わせ info@115en.com／<a href="#/security">安全と準備中の方針</a>・<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></p></section>`;
 
 const featureTile = (f) => `<a class="ftile" href="#/features/${f.s}">${uic(f.ic)}<b>${esc(f.n)}</b>${badge(f.st)}</a>`;
 
