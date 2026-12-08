@@ -22,7 +22,7 @@ function cardSvg(k = 'black', o = {}) {
 
 // ---- 状態（指示書 01：公開・限定試験・準備中） ----
 const ST = {
-  live: ['提供中', 'st-live', 'GotoLink・GotoLink Animal として実際に使える'],
+  live: ['提供中', 'st-live', 'GOTOLIFE（GotoLink・GotoLink Animal）として実際に使える'],
   demo: ['デモ', 'st-demo', '架空データの操作デモで体験できる。実データ・実機には未接続'],
   soon: ['準備中', 'st-soon', '提携・審査・実機試験・法務確認のあとに提供。ボタンでは実行しない'],
 };
@@ -41,12 +41,12 @@ const FEATURES = [
   { s: 'health', ic: 'health', n: '医療情報', st: 'soon', me: '病院が変わっても、自分の既往歴や薬を伝えやすくなる。', spec: '既往歴・手術・検査・アレルギー・服薬・健診・かかりつけ・介護の情報。出どころ（自己申告／医療機関／公的API）・更新日・確からしさを項目ごとに表示。カードには保存しない。', b2b: '病院・薬局・電子カルテ：FHIR 等の適合確認', now: '架空の医療プロフィールのみ。外部の診療情報の取得・資格確認は準備中。', price: '提携契約後に設定' },
   { s: 'emergency', ic: 'emergency', n: '救急情報', st: 'demo', me: '意識がないときでも、緊急連絡先と必要な情報が救急隊・病院に届く。', spec: '認証された医療従事者が、所属・必要性・症例を記録したうえで限られた項目だけを照会。通常時と緊急時を分け、本人の意識がないときに指紋を必須にしない。照会はすべて記録し、本人に通知。', b2b: '消防・救急・病院：照会時間の短縮、緊急連絡先', now: '架空の患者で「理由の入力 → 限定表示 → 監査記録」を体験。実際の救急連携は準備中。', price: '個人 0円' },
   { s: 'pill', ic: 'pill', n: '薬・診察券', st: 'soon', me: '診察券と薬の情報が一か所にまとまる。', spec: '薬剤名・用量・開始終了・処方元・確認日、医療機関ごとの診察券番号。自己申告と公的な取得を区別。', b2b: '薬局・クリニック：受付と薬剤照合', now: '見本の表示のみ。電子処方箋・薬局APIは準備中。', price: '提携契約後に設定' },
-  { s: 'guarantee', ic: 'guarantee', n: '身元保証・終身サポート', st: 'live', me: '保証人がいなくても、入院・入居・就職で断られにくくなる。本人の費用は0円。', spec: 'GotoLink。デジタル証明書、緊急連絡、生活支援（240項目）、生前・死後の希望、契約の管理。受け入れる側が費用を負担する仕組み。無料登録だけでは保証契約は成立しない。', b2b: '病院・介護施設・家主・企業：保証人がいない人の受け入れ', now: '本人登録・証明書の発行とQR照会・生活支援の申込・希望と契約の管理が使える。', price: '個人 0円／法人は個別見積', link: ['#/', 'GotoLink のページへ', 'lp-gotolink'] },
+  { s: 'guarantee', ic: 'guarantee', n: '身元保証・終身サポート', st: 'live', me: '保証人がいなくても、入院・入居・就職で断られにくくなる。本人の費用は0円。', spec: 'GOTOLIFE。デジタル証明書、緊急連絡、生活支援（240項目）、生前・死後の希望、契約の管理。受け入れる側が費用を負担する仕組み。無料登録だけでは保証契約は成立しない。', b2b: '病院・介護施設・家主・企業：保証人がいない人の受け入れ', now: '本人登録・証明書の発行とQR照会・生活支援の申込・希望と契約の管理が使える。', price: '個人 0円／法人は個別見積', link: ['#/', 'GOTOLIFE のページへ', 'lp-life'] },
   { s: 'pet', ic: 'pet', n: 'ペット・家族', st: 'live', me: '自分に何かあっても、ペットの行き先と世話が引き継がれる。', spec: 'GotoLink Animal。ペットのプロフィール・かかりつけ・食事と投薬・緊急時の引取先・見送りの希望、引取りから返骨までの工程記録。人のIDとペットのタグは分けて管理。', b2b: '動物病院・預かり・火葬・保護団体・保険：引継ぎと工程記録', now: 'ペットの登録と希望の登録が使える。工程記録は架空データのデモ。', price: '登録 0円／手配は個別見積', link: ['pet.html', 'GotoLink Animal のページへ'] },
   { s: 'contract', ic: 'contract', n: '電子契約', st: 'demo', me: '入居や在宅サービスの何枚もの契約書に、同じことを書かなくて済む。', spec: '施設入居・訪問介護・訪問看護・訪問診療・薬局・福祉用具・身元保証・賃貸・雇用。共通の項目は自動で入り、契約ごとに説明・同意・署名・版の管理・配布。まとめて署名しても文書ごとに意思を確認。', b2b: '介護施設・契約ベンダー：入居契約の時間短縮', now: '契約の下書き・説明チェック・架空の同意。法的な電子署名・本番契約は準備中。', price: '100円／件（案）' },
   { s: 'visit', ic: 'visit', n: '訪問の記録（EVV）', st: 'demo', me: '誰が、いつ来て、いつ帰ったかが残る。', spec: '職員と利用者の両方を確認し、開始・終了・場所・サービス種別・契約・方法・例外を記録。利用者が認証できないときもサービスは止めず、例外として記録し管理者が確認。', b2b: '訪問介護・看護・診療・薬局・清掃・修理：訪問の証跡', now: '架空の訪問で開始・終了・例外・訂正を体験。実際の生体認証と請求連携は準備中。', price: '1〜5円／訪問（案）' },
   { s: 'audit', ic: 'audit', n: '監査・実施証明', st: 'demo', me: '—', spec: '署名付きの記録から、重複訪問・時間・移動・資格・契約の食い違いを検出。警告は不正の確定ではない。', b2b: '保険者・監査・事業者：確認の手間の削減', now: '架空の記録で警告・レビュー・CSV出力を体験。公的な証明としては扱わない。', price: '証跡の出力 10円（案）' },
-  { s: 'certificate', ic: 'certificate', n: '資格・証明書', st: 'live', me: '資格や証明書を、相手がその場で確かめられる。', spec: '発行元・資格名・確認日・期限・失効を管理し、照会で有効性を確認。自己申告は未確認として表示。', b2b: '資格団体・企業：有効性の照会', now: 'GotoLink の保証証明書は発行とQR照会が使える。外部の発行元との連携は準備中。', price: '照会 1〜10円／件（案）' },
+  { s: 'certificate', ic: 'certificate', n: '資格・証明書', st: 'live', me: '資格や証明書を、相手がその場で確かめられる。', spec: '発行元・資格名・確認日・期限・失効を管理し、照会で有効性を確認。自己申告は未確認として表示。', b2b: '資格団体・企業：有効性の照会', now: 'GOTOLIFE の保証証明書は発行とQR照会が使える。外部の発行元との連携は準備中。', price: '照会 1〜10円／件（案）' },
   { s: 'family', ic: 'family', n: '代理・家族・意思表示', st: 'demo', me: '家族や代理人に、決めた範囲だけを任せられる。', spec: '代理権の根拠・範囲・期限、家族との共有、事前の意思表示・死後の希望。本人の意思と代理の同意を区別。', b2b: '家族・後見・医療介護：権限の適正な管理', now: '生前・死後の希望の登録は使える。共有範囲の設定と解除はデモ。法的な代理の確認は準備中。', price: '個人 0円' },
   { s: 'palette', ic: 'palette', n: 'デザイン変更', st: 'demo', me: 'カードの見た目を選べる。', spec: '薄いスキンで着せ替え。センサー・QR・接点は覆わない。コンビニ印刷の予約、限定デザイン。', b2b: '印刷・コンビニ・ライセンサー：印刷の流通', now: '6色の指紋版デザインを選べる。印刷の注文は準備中。', price: '100〜300円（案）、印刷費は別' },
   { s: 'history', ic: 'history', n: '履歴・紛失・プライバシー', st: 'demo', me: '誰に何を見せたかが分かり、なくしたらすぐ止められる。', spec: '認証・開示・契約・権限の履歴、カード停止、アカウントの回復、同意の撤回、訂正・削除の申請。', b2b: '事業者：失効と監査の標準化', now: '見本の履歴とカード停止を体験。実際の回復の試験は公開前に実施。', price: '個人 0円' },
@@ -63,7 +63,7 @@ const PRICES = [
   ['電子契約', '100円／件（案）'],
   ['本人照会・API', '1〜10円／件（案）'],
   ['カードデザイン', '100〜300円（案）。印刷費は別'],
-  ['身元保証（GotoLink）・ペット（GotoLink Animal）', '受け入れる側の負担・必要時の個別見積'],
+  ['身元保証・終身サポート（GOTOLIFE）・ペット（GotoLink Animal）', '受け入れる側の負担・必要時の個別見積'],
   ['決済・交通', '提携契約後のみ'],
 ];
 
@@ -90,53 +90,54 @@ const OEM = [
 function pubHead(active) {
   const a = (k) => (active === k ? ' class="on"' : '');
   return `<header class="lphead uidhead">
-    <a class="uidbrand" href="#/"><b>UNIVERSAL ID</b><small>ONE ID. EVERYWHERE.　｜　GotoLink × GotoLink Animal</small></a>
+    <a class="uidbrand" href="#/"><b>GOTO<i>LIFE</i></b><small>身元保証・終身サポート・後見　｜　NPO法人 GO TO HAPPY LIFE</small></a>
     <nav class="lpnav">
-      <a href="#/features"${a('features')}>機能</a><a href="#/" data-jump="lp-gotolink">身元保証</a><a href="pet.html">ペット</a>
+      <a href="#/" data-jump="lp-life">GOTOLIFEとは</a><a href="#/" data-jump="lp-link"${a('features')}>GotoLink ID</a><a href="pet.html">ペット</a>
       <a href="#/pricing"${a('pricing')}>料金</a><a href="#/partners"${a('partners')}>法人・提携</a><a href="#/demo"${a('demo')}>デモ</a>
     </nav>
     <div class="row" style="gap:8px"><a class="btn sm ghost" href="#/" data-jump="join" data-mode="login">ログイン</a><a class="btn sm cta" href="#/" data-jump="join">無料ではじめる</a></div>
   </header>`;
 }
-const pubFoot = () => `<section class="lp lpend uidfoot"><p class="small muted">UNIVERSAL ID は構想・限定試験の段階。国の身分証明書・保険証の代替ではない。表示している連携先・端末は想定であり、提携済みを示すものではない。<br>GotoLink／GotoLink Animal 運営：NPO法人 GO TO HAPPY LIFE（現登記名 特定非営利活動法人 日本在宅看護普及会）／お問い合わせ info@115en.com／<a href="#/security">安全と準備中の方針</a>・<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></p></section>`;
+const pubFoot = () => `<section class="lp lpend uidfoot"><p class="small muted">GotoLink（UNIVERSAL ID）は構想・限定試験の段階。国の身分証明書・保険証の代替ではない。表示している連携先・端末は想定であり、提携済みを示すものではない。<br>GOTOLIFE（GotoLink／GotoLink Animal）運営：NPO法人 GO TO HAPPY LIFE（現登記名 特定非営利活動法人 日本在宅看護普及会）／お問い合わせ info@115en.com／<a href="#/security">安全と準備中の方針</a>・<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></p></section>`;
 
 const featureTile = (f) => `<a class="ftile" href="#/features/${f.s}">${uic(f.ic)}<b>${esc(f.n)}</b>${badge(f.st)}</a>`;
 
 function landingBlocks() {
   return {
-    hero: `
-      <div class="eyebrow">ONE ID. EVERYWHERE.</div>
-      <h1 class="uidh1">一人に、一つ。</h1>
-      <p class="uidlead">充電のいらないカードとアプリひとつで、本人確認・鍵・契約・医療と生活の情報・身元保証・ペットを、事業者をまたいでつなぐ。カードはなくしても作り直せて、アカウントは生涯続く。</p>
+    link: `
+  <section class="lp gl-sec" id="lp-link">
+    <div class="link-grid">
+      <div>
+        <div class="eyebrow">GotoLink ｜ UNIVERSAL ID — ONE ID. EVERYWHERE.</div>
+        <h1 class="uidh1">一人に、一つ。</h1>
+        <p class="uidlead">GOTOLIFE の会員が持つ、充電のいらないカードとアプリ。本人確認・証明書・緊急連絡・契約・医療と生活の情報・ペットを、病院・施設・会社をまたいでつなぐ。カードはなくしても作り直せて、IDは生涯続く。</p>
+        <div class="metrics speed">
+          <div><small class="k">FEATURES</small><b>20</b><small>本人確認から決済・交通まで（提供中・デモ・準備中）</small></div>
+          <div><small class="k">LIFETIME</small><b>1<span>ID</span></b><small>カードは交換でき、IDは生涯続く</small></div>
+        </div>
+      </div>
       <div class="cardstage"><div id="heroCard">${cardSvg('navy')}</div>
         <div class="swatch" id="heroSw">${CARDS.map((c) => `<button type="button" data-k="${c.k}" style="--c:${c.bg}" class="${c.k === 'navy' ? 'on' : ''}" aria-label="${c.name}"></button>`).join('')}<span>指紋版コンセプト・6色</span></div></div>
-      <div class="metrics speed">
-        <div><small class="k">PERSONAL</small><b>¥0</b><small>個人の登録・アプリ・緊急情報・身元保証の会員登録</small></div>
-        <div><small class="k">FEATURES</small><b>20</b><small>本人確認から決済・交通まで（提供中・デモ・準備中）</small></div>
-        <div><small class="k">LIFETIME</small><b>1<span>ID</span></b><small>カードは交換でき、アカウントは生涯続く</small></div>
-      </div>
-      <p class="micro">国の身分証明書・保険証の代替ではありません。決済・交通・電子錠・医療情報・公的個人認証・生体認証は、提携・審査・実機試験・法務確認のあとに提供します。</p>`,
-    sections: `
-  <section class="lp" id="lp-features">
-    <div class="eyebrow">FEATURES.</div>
-    <h1>ひとつのIDで、<br>できること。</h1>
+    </div>
+    <h2 style="margin-top:44px">GotoLink でできること</h2>
     <p>いま使えるもの、デモで試せるもの、準備中のものを分けて表示。押すと、仕組み・個人のメリット・法人への提案・現在の状態が出ます。</p>
     <div class="stlegend">${Object.keys(ST).map((k) => `<span>${badge(k)}${esc(ST[k][2])}</span>`).join('')}</div>
     <div class="fgrid2">${FEATURES.map(featureTile).join('')}</div>
     <div class="row" style="gap:10px;margin-top:22px"><a class="btn cta" href="#/demo">デモを試す <span>→</span></a><a class="btn ghost" href="#/features">機能の一覧を見る</a></div>
+    <p class="micro">国の身分証明書・保険証の代替ではありません。決済・交通・電子錠・医療情報・公的個人認証・生体認証は、提携・審査・実機試験・法務確認のあとに提供します。</p>
   </section>
 
   <section class="lp band" id="lp-uidhow">
     <div class="eyebrow">HOW IT CONNECTS.</div>
     <h1>カードは交換でき、<br>IDは生涯続く。</h1>
-    <p>個人が持つのは、充電不要のカードとアプリ。会社・病院・施設は、自分の範囲の権限だけを付け外しする。退職すれば会社の権限だけが外れ、カードとアカウントは本人の手元に残る。</p>
+    <p>本人が持つのは、カードとアプリ。会社・病院・施設は、自分の範囲の権限だけを付け外しする。退職すれば会社の権限だけが外れ、カードとIDは本人の手元に残る。</p>
     <div class="how">
       <div class="hnode"><small>PERSON</small><strong>本人</strong><span>カード・アプリ<br>同意・共有の範囲を自分で決める</span><em>¥0</em></div>
       <div class="harrow">⇄<small>照会・認証</small></div>
-      <div class="hnode core"><small>UNIVERSAL ID</small><strong>ID・権限・同意・記録</strong><span>本人確認／権限の付与と停止<br>契約・訪問・照会の記録</span></div>
+      <div class="hnode core"><small>GotoLink</small><strong>ID・権限・同意・記録</strong><span>本人確認／権限の付与と停止<br>契約・訪問・照会の記録</span></div>
       <div class="harrow">⇄<small>権限の付与</small></div>
       <div class="hnode"><small>ORGANIZATIONS</small><strong>事業者</strong><span>病院・施設・会社<br>家主・動物病院</span><em>月額・件数</em></div>
-      <div class="hins"><small>SERVICES</small><strong>GotoLink／GotoLink Animal</strong><span>身元保証・終身サポート、ペットの余生とアフターケアを同じIDで</span></div>
+      <div class="hins"><small>GOTOLIFE</small><strong>身元保証・終身サポート・後見／GotoLink Animal</strong><span>人の手が要る支援は GOTOLIFE が、同じIDの上で引き受ける</span></div>
     </div>
   </section>`,
     biz: `
@@ -277,7 +278,7 @@ function demoPane(t) {
     <tr><td>山田 花子（架空）</td><td>${D.member ? '看護部' : '<i>所属解除</i>'}</td><td>${D.door && D.member && D.active ? '許可（8:00〜20:00）' : '権限なし'}</td></tr></table>
     <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm cta" data-act="grant" ${D.member ? '' : 'disabled'}>${D.door ? '扉の権限を外す' : '扉の権限を付ける'}</button><button class="btn sm ghost" data-act="leave">${D.member ? '退職（所属を解除）' : '再入職'}</button><button class="btn sm ghost" data-act="tap">扉にかざす（仮想）</button></div>
     <p class="small muted">退職すると会社の権限だけが外れ、カードとアカウントは本人に残る。実際の電子錠は動かない。</p>`;
-  if (t === 'contract') { const names = ['施設入居契約（架空）', '訪問看護契約（架空）', '身元保証（GotoLink）契約（架空）'];
+  if (t === 'contract') { const names = ['施設入居契約（架空）', '訪問看護契約（架空）', '身元保証（GOTOLIFE）契約（架空）'];
     return `<h3>入居に必要な契約のまとめ</h3><p class="small muted">氏名・生年月日・連絡先は共通項目から自動で入る。文書ごとに説明と意思を確認。</p>
     <table class="dt"><tr><th>契約</th><th>版</th><th>重要事項の説明</th></tr>${names.map((n, i) => `<tr><td>${n}</td><td>v1.0</td><td><label class="check"><input type="checkbox" data-c="${i}" ${D.contracts[i] ? 'checked' : ''}><span>説明を受けた</span></label></td></tr>`).join('')}</table>
     <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm cta" data-act="agree" ${D.contracts.every(Boolean) && D.active && !D.agreed ? '' : 'disabled'}>${D.agreed ? '同意済み（デモ）' : '3件に同意する（デモ）'}</button><button class="btn sm ghost" disabled>電子署名（準備中）</button></div>
@@ -289,7 +290,7 @@ function demoPane(t) {
     <div class="row" style="gap:8px">${D.visit === 0 ? '<button class="btn sm cta" data-act="vstart">訪問を開始（職員と利用者を確認）</button><button class="btn sm ghost" data-act="vexc">利用者が認証できない</button>' : D.visit === 1 ? '<button class="btn sm cta" data-act="vend">訪問を終了</button>' : D.visit === 2 ? '<button class="btn sm cta" data-act="vfix">記録を確定</button>' : '<button class="btn sm ghost" data-act="vnew">次の訪問</button>'}</div>
     <p class="small muted">認証できないときもサービスは止めず、例外として記録する。開始・終了の記録は、ケアの質までは証明しない。認証方法：SIMULATED。</p>`; }
   if (t === 'emergency') return `<h3>救急の限定照会（架空の医療職）</h3>
-    ${D.emOpen ? `<dl class="kv"><dt>氏名</dt><dd>山田 花子（架空）</dd><dt>緊急連絡先</dt><dd>GotoLink 24時間窓口（架空）</dd><dt>アレルギー</dt><dd>ペニシリン（自己申告・確認日 2026-11-01）</dd><dt>服薬</dt><dd>降圧薬（自己申告）</dd><dt>意思表示</dt><dd>延命治療の希望あり（本人登録・確認日 2026-10-15）</dd><dt>身元保証</dt><dd>GotoLink 契約中（範囲：緊急連絡・入院手続き）</dd></dl><p class="small muted">表示は限られた項目のみ。照会は記録され、本人に通知される。血液型は輸血前検査の代わりにならない。</p><button class="btn sm ghost" data-act="emclose">照会を終える</button>`
+    ${D.emOpen ? `<dl class="kv"><dt>氏名</dt><dd>山田 花子（架空）</dd><dt>緊急連絡先</dt><dd>GOTOLIFE 24時間窓口（架空）</dd><dt>アレルギー</dt><dd>ペニシリン（自己申告・確認日 2026-11-01）</dd><dt>服薬</dt><dd>降圧薬（自己申告）</dd><dt>意思表示</dt><dd>延命治療の希望あり（本人登録・確認日 2026-10-15）</dd><dt>身元保証</dt><dd>GOTOLIFE 契約中（範囲：緊急連絡・入院手続き）</dd></dl><p class="small muted">表示は限られた項目のみ。照会は記録され、本人に通知される。血液型は輸血前検査の代わりにならない。</p><button class="btn sm ghost" data-act="emclose">照会を終える</button>`
     : `<form id="emf" class="stack" style="max-width:460px"><label class="f">所属（架空）<input value="みどり病院 救急外来" required></label><label class="f">照会の理由<select required><option value="">選ぶ</option><option>意識障害で本人確認ができない</option><option>緊急連絡先の確認</option><option>アレルギー・服薬の確認</option></select></label><label class="f">症例番号<input value="DEMO-ER-0412" required></label><button class="btn cta" ${D.active ? '' : 'disabled'}>限定照会する（デモ）</button></form>${D.active ? '' : '<p class="small muted">カード停止中。実運用では救急時の例外手順に従う。</p>'}`}`;
   if (t === 'pet') return `<h3>ペット「ポチ」（架空）の工程記録</h3>
     <ol class="petsteps">${PET_STEPS.map(([a, b], i) => `<li class="${i < D.pet ? 'done' : i === D.pet ? 'now' : ''}"><b>${i + 1}</b><span>${a}</span><small>${b}</small></li>`).join('')}</ol>
@@ -325,7 +326,7 @@ function bindDemo(root, rerender) {
 // ---- マイID（ログイン後） ----
 function pageMyId(me, design) {
   return `
-    <div class="mycard">${cardSvg(design, { name: (me && me.name) ? `${me.name}` : 'PERSONAL ACCESS KEY', sub: 'GotoLink 会員 · 実カード発行は準備中' })}</div>
+    <div class="mycard">${cardSvg(design, { name: (me && me.name) ? `${me.name}` : 'PERSONAL ACCESS KEY', sub: 'GOTOLIFE 会員 · 実カード発行は準備中' })}</div>
     <div class="swatch" id="mysw">${CARDS.map((c) => `<button type="button" data-k="${c.k}" style="--c:${c.bg}" class="${c.k === design ? 'on' : ''}" aria-label="${c.name}"></button>`).join('')}<span>デザインを選ぶ（見本）</span></div>
     <p class="small muted">いまは画面上の見本です。ICカードの発行・印刷は準備中。照会用のQRは「デジタル証明書」から発行できます。</p>
     <h3 style="margin-top:24px">このIDで使える機能</h3>

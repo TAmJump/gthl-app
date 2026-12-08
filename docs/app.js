@@ -109,7 +109,7 @@ const PAGE = { cert: ['01', 'cert', 'var(--coral-soft)'], support: ['02', 'suppo
 let currentKey = 'home';
 const head = (eyebrow, title, lead = '') => {
   const [no, img, blk] = PAGE[currentKey] || ['', '', ''];
-  return `<div class="topbrand"><b>Goto<i>Link</i></b><span class="small muted">運営：NPO法人 GO TO HAPPY LIFE</span></div>
+  return `<div class="topbrand"><b>GOTO<i>LIFE</i></b><span class="small muted">GotoLink ID ｜ 運営：NPO法人 GO TO HAPPY LIFE</span></div>
    <div class="pagehead"><div><div class="no">${no ? no + ' / ' : ''}${eyebrow}</div><h1>${title}</h1>${lead ? `<p class="muted">${lead}</p>` : ''}</div>
    ${PAGE_PICT[currentKey] ? `<span class="headpict">${pict(PAGE_PICT[currentKey][0], PAGE_PICT[currentKey][1], 'xl')}</span>` : ''}</div>`;
 };
@@ -209,8 +209,8 @@ const PACKS = [
   { k: '就労支援', ic: '23', to: '協力雇用主・支援団体・自治体', what: '公的制度の期間後の連絡先・生活支援、雇用主との連携', gain: '制度が切れた後も雇用を続けられる' },
 ];
 const pick = (list, i, render) => `<div class="pick">${list.map((s, j) => `<button type="button" data-i="${j}" class="${j === i ? 'on' : ''}">${pict(s.ic, 0, 'sm')}<span>${esc(s.k)}</span></button>`).join('')}</div><div class="pickd">${render(list[i])}</div>`;
-const sceneD = (s) => `<dl class="kv"><dt>求める側</dt><dd>${esc(s.who)}</dd><dt>求められること</dt><dd>${esc(s.ask)}</dd><dt>GotoLinkがすること</dt><dd>${esc(s.we)}</dd><dt>費用</dt><dd><b class="zero">本人 ¥0</b>　${esc(s.pay)}</dd></dl>`;
-const personD = (s) => `<dl class="kv"><dt>よくある事情</dt><dd>${esc(s.why)}</dd><dt>既存の制度</dt><dd>${esc(s.sys)}</dd><dt>GotoLinkの役割</dt><dd>${esc(s.we)}</dd></dl>`;
+const sceneD = (s) => `<dl class="kv"><dt>求める側</dt><dd>${esc(s.who)}</dd><dt>求められること</dt><dd>${esc(s.ask)}</dd><dt>GOTOLIFEがすること</dt><dd>${esc(s.we)}</dd><dt>費用</dt><dd><b class="zero">本人 ¥0</b>　${esc(s.pay)}</dd></dl>`;
+const personD = (s) => `<dl class="kv"><dt>よくある事情</dt><dd>${esc(s.why)}</dd><dt>既存の制度</dt><dd>${esc(s.sys)}</dd><dt>GOTOLIFEの役割</dt><dd>${esc(s.we)}</dd></dl>`;
 function bindPick(root, list, render) {
   root.addEventListener('click', (e) => {
     const b = e.target.closest('.pick button'); if (!b) return;
@@ -226,7 +226,22 @@ function renderAuth(mode = 'register') {
   view.innerHTML = `
   ${U.pubHead('')}
   <section class="hero uidhero" id="join">
-    <div class="stack" style="gap:0">${UB.hero}</div>
+    <div class="stack gl-intro" style="gap:0">
+      <div class="eyebrow">GOTOLIFE ｜ 身元保証・終身サポート・後見</div>
+      <h1 style="margin-top:18px">保証人を求められたら、<br>まず、<span class="lplogo inl">GOTO<i>LIFE</i></span>へ。</h1>
+      <div class="zeroband"><b>¥0</b><span>本人の費用はかかりません。<br>費用は、受け入れる側が負担する仕組み。</span></div>
+      <p>病院・施設・家主・企業が求める「身元保証」を、本人確認・緊急連絡・生活支援・後見の相談・死後事務に分けて引き受けます。年齢、国籍、家族構成、これまでの人生を問わず登録できます。</p>
+      <div class="scenebox" id="heroScene">
+        <div class="k">どの場面で求められましたか？</div>
+        ${pick(SCENES, 0, sceneD)}
+      </div>
+      <div class="metrics speed">
+        <div><small class="k">REGISTER</small><b>¥0</b><small>本人の登録・本人確認・基本証明書</small></div>
+        <div><small class="k">CERTIFICATE</small><b>5<span>min</span></b><small>保証証明書の最短発行目標</small></div>
+        <div><small class="k">RESPONSE</small><b>30<span>min</span></b><small>支援業務の着手目標</small></div>
+      </div>
+      <p class="micro">時間は設計目標であり、到着・完了を約束するものではありません。金銭の保証は提携する保険会社の商品で行います。</p>
+    </div>
     <div class="formwrap"><div class="card">
       <div class="segs"><button type="button" data-m="register" class="${mode === 'register' ? 'on' : ''}">無料登録</button><button type="button" data-m="login" class="${mode === 'login' ? 'on' : ''}">ログイン</button></div>
       ${mode === 'register' ? `
@@ -258,30 +273,21 @@ function renderAuth(mode = 'register') {
     </div></div>
   </section>
 
-${UB.sections}
-
-  <section class="lp gl-sec" id="lp-gotolink">
-    <div class="gl-grid">
-    <div class="stack gl-intro" style="gap:0">
-      <div class="eyebrow">GotoLink ｜ 身元保証・終身サポート</div>
-      <h1 style="margin-top:18px">保証人を求められたら、<br>まず、<span class="lplogo inl">Goto<i>Link</i></span>へ。</h1>
-      <div class="zeroband"><b>¥0</b><span>本人の費用はかかりません。<br>費用は、受け入れる側が負担する仕組み。</span></div>
-      <p>病院・施設・家主・企業が求める「身元保証」を、本人確認・緊急連絡・生活支援・死後事務に分けて引き受けます。年齢、国籍、家族構成、これまでの人生を問わず登録できます。</p>
-      <div class="scenebox" id="heroScene">
-        <div class="k">どの場面で求められましたか？</div>
-        ${pick(SCENES, 0, sceneD)}
+  <section class="lp" id="lp-life">
+    <div class="eyebrow">WHAT'S IN GOTOLIFE.</div>
+    <h1>GOTOLIFE の中身。</h1>
+    <p>GOTOLIFE は、NPO法人 GO TO HAPPY LIFE が運営する身元保証・終身サポート・後見の事業。本人を確かめ、つなぐ仕組みが GotoLink（UNIVERSAL ID）、ペットを引き受けるのが GotoLink Animal。</p>
+    <div class="lifemap">
+      <div class="lm-top"><span class="lplogo">GOTO<i>LIFE</i></span><small>身元保証・終身サポート・後見｜運営 NPO法人 GO TO HAPPY LIFE</small></div>
+      <div class="lm-cols">
+        <a class="lm-svc" href="#/" data-jump="lp-how">${pict('14', 0, 'md')}<b>身元保証</b><span>入院・入所・賃貸・就職で求められる保証を、確認・連絡・支援と保険に分けて引き受ける</span></a>
+        <a class="lm-svc" href="#/" data-jump="lp-fields">${pict('21', 0, 'md')}<b>終身サポート</b><span>入退院の手続き、見守り、生活支援、生前・死後の希望の記録、死後事務まで</span></a>
+        <a class="lm-svc" href="#/" data-jump="lp-net">${pict('10', 0, 'md')}<b>後見</b><span>任意後見・見守り契約・財産管理の相談。受任や手続きは弁護士・司法書士と連携</span></a>
       </div>
-      <div class="metrics speed">
-        <div><small class="k">REGISTER</small><b>¥0</b><small>本人の登録・本人確認・基本証明書</small></div>
-        <div><small class="k">CERTIFICATE</small><b>5<span>min</span></b><small>保証証明書の最短発行目標</small></div>
-        <div><small class="k">RESPONSE</small><b>30<span>min</span></b><small>支援業務の着手目標</small></div>
-      </div>
-      <p class="micro">時間は設計目標であり、到着・完了を約束するものではありません。金銭の保証は提携する保険会社の商品で行います。</p>
-    </div>
-      <div class="gl-side">
-        <div class="gl-badge">${U.uic('guarantee','xl')}<b>UNIVERSAL ID の上で動く<br>身元保証サービス</b><span>同じIDで、証明書・緊急連絡・生活支援・生前死後の希望・ペットまで。</span></div>
-        <a class="btn cta" href="#/" data-jump="join">GotoLink に無料登録 <span>↗</span></a>
-        <a class="btn ghost" href="#/features/guarantee">機能の詳細</a>
+      <div class="lm-on"><span>GOTOLIFE の中で使う仕組みと分野</span></div>
+      <div class="lm-sub">
+        <a class="lm-brand" href="#/" data-jump="lp-link">${U.uic('identity', 'xl')}<div><b>Goto<i>Link</i></b><small>UNIVERSAL ID ｜ カードとシステム</small><span>本人確認・証明書・緊急連絡・権限・記録を、一人に一つのIDでつなぐ</span></div></a>
+        <a class="lm-brand" href="pet.html">${pict('24', 0, 'lg')}<div><b>Goto<i>Link</i> Animal</b><small>ペットの余生・アフターケア</small><span>飼い主に何かあったときの預かり・新しい家族・看取り・火葬・メモリアルグッズ</span></div></a>
       </div>
     </div>
   </section>
@@ -289,11 +295,11 @@ ${UB.sections}
   <section class="lp band" id="lp-how">
     <div class="eyebrow">HOW IT WORKS.</div>
     <h1>本人は無料。<br>費用は、受け入れる側が。</h1>
-    <p>保証人を必要としているのは、受け入れる側。だから費用も、受け入れる側が負担する。お金の保証は保険会社へ、人の手が要る部分はGotoLinkが引き受けます。</p>
+    <p>保証人を必要としているのは、受け入れる側。だから費用も、受け入れる側が負担する。お金の保証は保険会社へ、人の手が要る部分はGOTOLIFEが引き受けます。</p>
     <div class="how">
       <div class="hnode"><small>PERSON</small><strong>本人</strong><span>無料で登録<br>本人確認・連絡先・意思</span><em>¥0</em></div>
       <div class="harrow">→<small>QRで照会</small></div>
-      <div class="hnode core"><small>GotoLink</small><strong>確認・連絡・支援</strong><span>本人確認／24時間の緊急連絡<br>入退院・手続き／死後事務</span></div>
+      <div class="hnode core"><small>GOTOLIFE</small><strong>確認・連絡・支援</strong><span>本人確認／24時間の緊急連絡<br>入退院・手続き／死後事務</span></div>
       <div class="harrow">←<small>利用料</small></div>
       <div class="hnode"><small>ACCEPTOR</small><strong>受け入れる側</strong><span>病院・施設・家主<br>企業・学校</span><em>費用負担</em></div>
       <div class="hins"><small>INSURER</small><strong>保険会社</strong><span>未払い・原状回復・損害の補填（金銭の保証）</span></div>
@@ -302,24 +308,19 @@ ${UB.sections}
       <li><b>01</b>受け入れる側が契約し、書類に登録用QRを入れる</li>
       <li><b>02</b>本人がQRから無料登録（約5分）</li>
       <li><b>03</b>受け入れる側が証明書を照会し、受け入れが決まる</li>
-      <li><b>04</b>入院・退去・死亡などのときにGotoLinkが動く</li>
+      <li><b>04</b>入院・退去・死亡などのときにGOTOLIFEが動く</li>
     </ol>
-  </section>
-
-  <section class="lp" id="lp-scene">
-    <div class="eyebrow">EVERY SCENE.</div>
-    <h1>住む。働く。治す。<br>学ぶ。暮らす。亡くなる。</h1>
-    <p>身元保証を求められる場面は、この6つに集約できます。場面を選ぶと、求める側・GotoLinkがすること・費用の負担者を表示します。</p>
-    <div class="scenebox wide" id="sceneBox">${pick(SCENES, 1, sceneD)}</div>
   </section>
 
   <section class="lp band" id="lp-people">
     <div class="eyebrow">PEOPLE, NOT LABELS.</div>
     <h1>保証人がいない理由は、<br>年齢ではない。</h1>
-    <p>頼れる人がいない、または頼れない事情がある。既存の制度は対象者ごとに縦割りで、期間も短い。GotoLinkは制度を置き換えず、制度の前後と隙間をつなぎます。</p>
+    <p>頼れる人がいない、または頼れない事情がある。既存の制度は対象者ごとに縦割りで、期間も短い。GOTOLIFEは制度を置き換えず、制度の前後と隙間をつなぎます。</p>
     <div class="scenebox wide onband" id="peopleBox">${pick(PEOPLE, 0, personD)}</div>
     <aside>現役の暴力団員・反社会的勢力に該当する方は対象外です。暴力団を離脱した方は、警察・暴力追放運動推進センターが離脱を確認した場合に限り受け付けます。犯罪歴は、それだけを理由にお断りしません。</aside>
   </section>
+
+${UB.link}
 
   <section class="lp petband">
     <a href="pet.html" class="petlink">
@@ -334,7 +335,7 @@ ${UB.sections}
     <div class="lp2">
       <div>
         <h1>受け入れる側の、<br>不安を引き受ける。</h1>
-        <p>保証人がいないことだけを理由に入院・入所を拒むことは、医師法19条等に抵触します（厚生労働省通知）。断る代わりに、GotoLinkを契約に組み込んでください。</p>
+        <p>保証人がいないことだけを理由に入院・入所を拒むことは、医師法19条等に抵触します（厚生労働省通知）。断る代わりに、GOTOLIFEを契約に組み込んでください。</p>
         <div class="row" style="gap:8px;margin-top:18px"><a class="btn cta" href="mailto:info@115en.com?subject=${encodeURIComponent('法人・施設向けサービスについて')}">お問い合わせ <span>↗</span></a></div>
         <p class="small muted" style="margin-top:12px">料金は登録者あたりの月額、または受け入れ1件あたり。実証で実数を取ってから個別にお見積りします。</p>
       </div>
@@ -379,7 +380,7 @@ ${UB.biz}
       <div>
         <h1>一つの窓口。<br>それぞれの専門性。</h1>
         <p>すべてを一つの組織で行うのではなく、必要な業務を適切な専門職へつなぎます。</p>
-        <div class="hub"><strong>Goto<i>Link</i></strong><small>生活支援・総合連携窓口</small></div>
+        <div class="hub"><strong>GOTO<i>LIFE</i></strong><small>生活支援・総合連携窓口</small></div>
         <div class="connector">↓</div>
         <div class="network">医療　／　救急　／　看護　／　介護</div>
       </div>
@@ -468,7 +469,6 @@ ${UB.biz}
   U.bindCardSwatch($('#heroSw'), $('#heroCard'));
   bindJumps(mode);
   bindPick($('#heroScene'), SCENES, sceneD);
-  bindPick($('#sceneBox'), SCENES, sceneD);
   bindPick($('#peopleBox'), PEOPLE, personD);
   view.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth' })));
   view.querySelectorAll('[data-field]').forEach((b) => (b.onclick = () => (b.dataset.field === 'ペット' ? (location.href = 'pet.html') : openField(b.dataset.field))));
@@ -493,7 +493,7 @@ async function renderHome() {
   const verified = me.identity_status === 'verified';
   const cert = store.get('gthl-cert');
   view.innerHTML = `
-  <div class="topbrand"><b>Goto<i>Link</i></b><span class="small muted">運営：NPO法人 GO TO HAPPY LIFE</span></div>
+  <div class="topbrand"><b>GOTO<i>LIFE</i></b><span class="small muted">GotoLink ID ｜ 運営：NPO法人 GO TO HAPPY LIFE</span></div>
   <section class="bento">
     <div class="tile t-hello">
       <div class="stack" style="gap:12px">

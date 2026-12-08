@@ -697,3 +697,28 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(246,187,96,.45);b
   .uidhead .lpnav{display:none}
   .cardstage .uidcard{transform:none}
 }
+
+/* ===== GOTOLIFE 構成（2026-12） ===== */
+.uidbrand b i,.lplogo i{font-style:normal;color:#E9A23B}
+.uidbrand b{letter-spacing:.08em}
+.lifemap{margin-top:26px;border:2px solid var(--navy);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.lm-top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.lm-top .lplogo{font-size:34px;color:var(--navy)}
+.lm-top small{font-size:13px;color:var(--stone)}
+.lm-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lm-svc{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-top:4px solid var(--yellow);border-radius:12px;text-decoration:none;color:var(--ink);transition:transform .2s}
+.lm-svc:hover{transform:translateY(-2px);border-color:var(--navy)}
+.lm-svc b{font:700 20px/1.3 var(--serif);color:var(--navy)}
+.lm-svc span{font-size:13.5px;line-height:1.75}
+.lm-on{display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:700;color:var(--stone)}
+.lm-on::before,.lm-on::after{content:'';flex:1;height:1px;background:var(--line)}
+.lm-sub{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lm-brand{display:flex;gap:16px;align-items:flex-start;padding:18px;border:1px solid var(--navy);border-radius:12px;text-decoration:none;color:var(--ink)}
+.lm-brand:hover{background:#f7f9fb}
+.lm-brand .uic{color:var(--navy);flex:none}
+.lm-brand b{display:block;font:700 22px/1.1 var(--latin);letter-spacing:-.02em;color:var(--navy)}
+.lm-brand b i{font-style:normal;color:#E9A23B}
+.lm-brand small{display:block;margin:5px 0 8px;font-size:12px;font-weight:700;color:var(--stone)}
+.lm-brand span{font-size:13.5px;line-height:1.7}
+.link-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+@media(max-width:860px){.lm-cols,.lm-sub,.link-grid{grid-template-columns:1fr}.lifemap{padding:16px}.lm-top .lplogo{font-size:28px}}
