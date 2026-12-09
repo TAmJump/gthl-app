@@ -89,7 +89,8 @@ const OEM = [
 
 function pubHead(active) {
   const a = (k) => (active === k ? ' class="on"' : '');
-  return `<header class="lphead uidhead">
+  return `<div class="grpbar"><a href="https://115en.com/">← <b>115en</b> GROUP TOP</a>${active ? '<a href="#/">← <b>GOTOLIFE</b> TOP</a>' : ''}<a href="https://npo.115en.com/">NPO法人 GO TO HAPPY LIFE</a></div>
+  <header class="lphead uidhead">
     <a class="uidbrand" href="#/"><b>GOTO<i>LIFE</i></b><small>身元保証・終身サポート・後見　｜　NPO法人 GO TO HAPPY LIFE</small></a>
     <nav class="lpnav">
       <a href="#/" data-jump="lp-life">GOTOLIFEとは</a><a href="#/" data-jump="lp-link"${a('features')}>GotoLink ID</a><a href="pet.html">ペット</a>
