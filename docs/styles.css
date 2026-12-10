@@ -771,7 +771,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(246,187,96,.45);b
 .grpbar{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding:7px clamp(18px,4vw,60px);background:#fff;border-bottom:1px solid #dfe6ec;font:700 12px/1.4 "Noto Sans JP",sans-serif;letter-spacing:.04em}
 .grpbar a{color:#0A4369;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .grpbar a:hover{text-decoration:underline}
-.grpbar a b{font-family:"Outfit","Montserrat",sans-serif;font-weight:700;letter-spacing:.08em}
+.grpbar a b{font-family:"Montserrat",sans-serif;font-weight:700;letter-spacing:.08em}
 .rail .grplink{font-size:12px;color:var(--muted,#4b5b68);border-top:1px solid var(--line,#dfe6ec);margin-top:8px;padding-top:12px}
 
 /* ===== 書類（自動作成） ===== */
@@ -858,3 +858,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .pagehead{grid-template-columns:minmax(0,1fr) 72px!important}
   .headpict{width:72px!important;height:72px!important}
 }
+
+/* ===== 書体の統一（2026-12-10）：英字 Montserrat＋日本語 Noto Sans JP（管理画面と同じ）。印刷する契約書等（article.paper）は明朝のまま ===== */
+:root{--serif:"Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;--sans:"Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;--latin:"Montserrat","Noto Sans JP",sans-serif}
+body{font-family:var(--sans)}
+h1,h2,h3,h4,.eyebrow,.pagehead .no,.t-c .k,.t-card .k,.t-card .nm,.stat b,.latin{font-family:var(--latin)}
+h1,h2,h3{font-weight:800;letter-spacing:-.01em}
+.pagehead .no,.eyebrow,.t-c .k,.t-card .k{font-style:normal;font-weight:800;letter-spacing:.16em}
+.brand b,.topbrand b,.lplogo{font-family:"Montserrat",sans-serif!important;font-weight:900!important;letter-spacing:-.02em!important}
+.pet .mono{font-style:normal}
