@@ -3,8 +3,7 @@
   'use strict';
   var API = window.GTHL_API;
   var A = document.getElementById('app');
-  // メールでログインした場合のトークンはタブを閉じると破棄（LINEログインは HttpOnly Cookie）
-  var token = sessionStorage.getItem('gthl-admin') || '';
+  // ログイン状態は HttpOnly の Cookie（画面側に認証トークンを保存しない）
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function dt(s) { return s ? new Date(s).toLocaleString('ja-JP', { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'; }
@@ -13,7 +12,6 @@
   function api(path, o) {
     o = o || {};
     var h = { 'Content-Type': 'application/json' };
-    if (token) h.Authorization = 'Bearer ' + token;
     return fetch(API + path, { method: o.method || 'GET', headers: h, credentials: 'include', body: o.body ? JSON.stringify(o.body) : undefined })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (d) {
@@ -25,7 +23,7 @@
   function msg(t, err) { var m = $('#amsg'); if (m) { m.className = 'msg' + (err ? ' err' : ''); m.textContent = t || ''; } }
   function fail(e) {
     if (e.code === 'mfa_required') return gate();
-    if (e.status === 401) { token = ''; sessionStorage.removeItem('gthl-admin'); return gate(); }
+    if (e.status === 401) return gate();
     msg(e.message, true);
   }
 
@@ -33,10 +31,11 @@
   function gate() {
     A.innerHTML = '<p>読み込み中…</p>';
     api('/api/admin/state').then(function (s) {
+      var op = s.is_admin || s.is_staff;
       if (s.mfa) return shell(s);
-      if (s.is_admin && s.enrolled) return mfa(s, 'ログイン確認', '認証アプリに表示された6桁のコードを入力してください（8時間有効）。');
-      if (s.is_admin || !s.claimed) return claim(s);
-      A.innerHTML = '<div class="box"><h2>権限がありません</h2><p>この画面は運営責任者のみ使えます。ログイン中：' + esc(s.name) + '（' + esc(s.id) + '）</p><div class="acts"><button class="pill ghost" id="out">ログアウト</button></div></div>';
+      if (op && s.enrolled) return mfa(s, 'ログイン確認', '認証アプリに表示された6桁のコードを入力してください（8時間有効）。');
+      if (op || !s.claimed) return claim(s);
+      A.innerHTML = '<div class="box"><h2>権限がありません</h2><p>この画面は運営者・職員のみ使えます。ログイン中：' + esc(s.name) + '（' + esc(s.id) + '）</p><div class="acts"><button class="pill ghost" id="out">ログアウト</button></div></div>';
       $('#out').onclick = logout;
     }).catch(function (e) {
       if (e.status === 401) return login();
@@ -44,7 +43,7 @@
     });
   }
   function login() {
-    A.innerHTML = '<div class="box"><h2>管理者ログイン</h2><p>運営責任者のLINE、または登録メールアドレスでログインしてください。</p>' +
+    A.innerHTML = '<div class="box"><h2>管理者・職員ログイン</h2><p>LINE、または登録メールアドレスでログインしてください。ログイン後、認証アプリの確認コードを入力します。</p>' +
       '<a class="lineb" href="' + API + '/auth/line/start?r=admin&lang=ja">LINEでログイン</a>' +
       '<p class="orline">または メールアドレス</p>' +
       '<form id="lf"><label class="f"><span>メールアドレス</span><input type="email" name="email" autocomplete="username" required></label>' +
@@ -53,14 +52,14 @@
     $('#lf').onsubmit = function (ev) {
       ev.preventDefault();
       api('/api/auth/login', { method: 'POST', body: { email: this.email.value, password: this.password.value } })
-        .then(function (r) { token = r.token; sessionStorage.setItem('gthl-admin', token); gate(); })
+        .then(function () { gate(); })
         .catch(function (e) { msg(e.message, true); });
     };
   }
   function claim(s) {
-    var first = !s.is_admin;
+    var first = !(s.is_admin || s.is_staff);
     A.innerHTML = '<div class="box"><h2>' + (first ? '管理者の初回登録' : '認証アプリの登録') + '</h2>' +
-      '<p>' + (first ? 'サーバーに登録したセットアップトークン（ADMIN_SETUP_TOKEN）を入力してください。この操作は最初の1回だけです。' : '管理者に指定されています。認証アプリを登録してください。') + '</p>' +
+      '<p>' + (first ? 'サーバーに登録したセットアップトークン（ADMIN_SETUP_TOKEN）を入力してください。この操作は最初の1回だけです。' : (s.is_admin ? '管理者' : '職員') + 'に指定されています。認証アプリを登録してください。') + '</p>' +
       '<p class="note" style="margin-top:0">ログイン中：' + esc(s.name) + '（' + esc(s.id) + '）</p>' +
       '<form id="cl">' + (first ? '<label class="f"><span>セットアップトークン</span><input type="password" name="t" autocomplete="off" required></label>' : '') +
       '<div class="acts"><button class="pill" type="submit">次へ</button></div><p class="msg" id="amsg" role="status"></p></form></div>';
@@ -87,7 +86,7 @@
     $('#mf').c.focus();
   }
   function logout() {
-    api('/api/auth/logout', { method: 'POST' }).catch(function () {}).then(function () { token = ''; sessionStorage.removeItem('gthl-admin'); gate(); });
+    api('/api/auth/logout', { method: 'POST' }).catch(function () {}).then(function () { gate(); });
   }
 
   /* ---- 本体 ---- */
@@ -95,8 +94,10 @@
   var LABEL = { received: '受付', quoted: '見積提示', approved: '本人同意', started: '対応中', done: '完了', cancelled: '取消' };
   var cur = 'dash';
   function shell(s) {
-    A.innerHTML = '<div class="top"><span class="who">' + esc(s.name) + '（' + esc(s.id) + '）管理者</span><div class="acts" style="margin:0"><button class="pill sm ghost" id="lock">確認コードを解除</button><button class="pill sm ghost" id="out">ログアウト</button></div></div>' +
-      '<nav class="atabs">' + TABS.map(function (t) { return '<button type="button" data-k="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>' +
+    var tabs = s.is_admin ? TABS : TABS.filter(function (t) { return ['dash', 'requests', 'members'].indexOf(t[0]) >= 0; });
+    if (!tabs.some(function (t) { return t[0] === cur; })) cur = 'dash';
+    A.innerHTML = '<div class="top"><span class="who">' + esc(s.name) + '（' + esc(s.id) + '）' + (s.is_admin ? '管理者' : '職員') + '</span><div class="acts" style="margin:0"><button class="pill sm ghost" id="lock">確認コードを解除</button><button class="pill sm ghost" id="out">ログアウト</button></div></div>' +
+      '<nav class="atabs">' + tabs.map(function (t) { return '<button type="button" data-k="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>' +
       '<p class="msg" id="amsg" role="status"></p><div id="pane"></div>' +
       '<p class="note">閲覧・操作はすべて監査ログに記録。必要な範囲の情報だけを閲覧してください。</p>';
     $('#out').onclick = logout;
@@ -114,8 +115,9 @@
 
   function dash() {
     api('/api/staff/summary').then(function (x) {
-      var c = [['登録会員', x.members], ['本人確認済', x.verified], ['新規の申込', x.new_requests], ['対応中の申込', x.open_requests], ['有効な証明書', x.active_certs], ['寄付（入金済・円）', x.donations_paid]];
-      $('#pane').innerHTML = '<div class="kpis">' + c.map(function (i) { return '<div><b>' + Number(i[1] || 0).toLocaleString() + '</b><span>' + i[0] + '</span></div>'; }).join('') + '</div>';
+      var c = [['登録会員（利用者）', x.members], ['本人確認済', x.verified], ['職員・管理者', x.operators], ['新規の申込', x.new_requests], ['対応中の申込', x.open_requests], ['有効な証明書', x.active_certs], ['寄付（入金済・円）', x.donations_paid]];
+      $('#pane').innerHTML = '<div class="kpis">' + c.map(function (i) { return '<div><b>' + Number(i[1] || 0).toLocaleString() + '</b><span>' + i[0] + '</span></div>'; }).join('') + '</div>' +
+        '<p class="note" style="margin-top:0">登録会員は利用者のみの人数。職員・管理者は会員番号を持つが、会員数には含めない。</p>';
     }).catch(fail);
   }
 
@@ -195,7 +197,7 @@
             '<td>' + (m.role === 'admin' ? (m.mfa_enrolled_at ? '<span class="tag ok">登録済</span>' : '<span class="tag warn">未登録</span>') : '—') + '</td>' +
             '<td>' + (m.id === r.me ? '<span class="s">自分</span>' : '<button class="pill sm red" data-r="member" data-id="' + esc(m.id) + '">権限を外す</button>') + '</td></tr>';
         }).join('') + '</tbody></table>' +
-        '<div class="box" style="margin-top:20px"><h2>権限を付与</h2><p>付与する人の会員ID（GTHL-で始まる番号）を入力。管理者は、本人が次回この画面に入るときに認証アプリを登録します。</p>' +
+        '<div class="box" style="margin-top:20px"><h2>権限を付与</h2><p>付与する人の会員ID（GTHL-で始まる番号）を入力。職員・管理者とも、本人が次回この画面に入るときに認証アプリを登録します。</p>' +
         '<form id="rf"><label class="f"><span>会員ID</span><input type="text" name="id" placeholder="GTHL-000002" required pattern="GTHL-[0-9]{6}"></label>' +
         '<label class="f"><span>権限</span><select name="role" style="width:100%;font:15px var(--jp);padding:11px 12px;border:1.5px solid var(--line);border-radius:8px"><option value="staff">職員（申込・会員の対応）</option><option value="admin">管理者（全機能・権限の付与）</option></select></label>' +
         '<div class="acts"><button class="pill" type="submit">付与</button></div></form></div>';

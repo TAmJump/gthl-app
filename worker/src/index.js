@@ -113,6 +113,24 @@ async function createSession(env, memberId) {
   return token;
 }
 
+// ログイン成功時の応答：Cookie にセッションを置く（トークンは本文に返さない）。
+// 従来の接続先（Cookie不可）から呼ばれた場合だけ、本文でトークンを返し、画面はメモリにのみ保持する
+async function loginResponse(env, req, memberId, payload, status = 200, tokenMode = '') {
+  await dropCurrentSession(env, req);
+  const token = await createSession(env, memberId);
+  const memoryMode = tokenMode === 'memory' && !new URL(req.url).hostname.endsWith('115en.com');
+  return json({ ...payload, ...(memoryMode ? { token } : {}) }, status, { 'Set-Cookie': cookieOf(COOKIE, token, SESSION_DAYS * 86400) });
+}
+// ログインのたびにセッションを作り直す（以前のCookieセッションは破棄）
+async function dropCurrentSession(env, req) {
+  const old = readCookie(req, COOKIE);
+  if (/^[A-Za-z0-9_-]{20,}$/.test(old)) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(old)).run();
+}
+// ログイン・登録は許可したサイトからだけ受け付ける（他サイトから勝手にログインさせる攻撃の対策）
+function requireOrigin(env, req) {
+  if (!originAllowed(env, req)) throw new HttpError(403, 'この操作は許可されていません');
+}
+
 // セッションCookie（LINEログイン用）。HttpOnly・Secure・SameSite=Lax。画面のJavaScriptからは読めない
 const COOKIE = '__Host-gl';
 const PEND_COOKIE = '__Host-gl-pend';
@@ -159,6 +177,7 @@ const route = (method, pattern, fn) => routes.push({ method, re: new RegExp('^' 
 route('GET', '/api/health', async () => json({ ok: true, consent_version: CONSENT_VERSION }));
 
 route('POST', '/api/auth/register', async (env, req) => {
+  requireOrigin(env, req);
   const b = await body(req);
   const email = str(b.email, 200).toLowerCase();
   const password = String(b.password || '');
@@ -177,15 +196,16 @@ route('POST', '/api/auth/register', async (env, req) => {
   await env.DB.prepare(
     `INSERT INTO members(id,email,pass_hash,pass_salt,name,name_kana,birthdate,phone,lang,consent_version,consent_at,created_at,updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
-  ).bind(id, email, hash, salt, name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), str(b.lang, 5) || 'ja',
+  ).bind(id, email, hash, salt, name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja',
     CONSENT_VERSION, t, t, t).run();
+  await recordConsent(env, id, CONSENT_VERSION, LANG_CODES.includes(b.lang) ? b.lang : 'ja', 'register');
   await audit(env, id, 'member.register', id);
-  const token = await createSession(env, id);
   const m = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(id).first();
-  return json({ token, member: publicMember(m) }, 201);
+  return loginResponse(env, req, id, { member: publicMember(m) }, 201, b.token_mode);
 });
 
 route('POST', '/api/auth/login', async (env, req) => {
+  requireOrigin(env, req);
   const b = await body(req);
   const email = str(b.email, 200).toLowerCase();
   await rateLimit(env, 'login:' + email);
@@ -194,7 +214,18 @@ route('POST', '/api/auth/login', async (env, req) => {
   if (!m || !safeEqual(hash, m.pass_hash)) throw new HttpError(401, 'メールアドレスまたはパスワードが違います');
   await env.DB.prepare('DELETE FROM login_attempts WHERE key = ?').bind('login:' + email).run();
   await audit(env, m.id, 'auth.login', m.id);
-  return json({ token: await createSession(env, m.id), member: publicMember(m) });
+  return loginResponse(env, req, m.id, { member: publicMember(m) }, 200, b.token_mode);
+});
+
+// 以前の版で端末に保存したトークンを Cookie のセッションに切り替える（古いトークンは破棄）
+route('POST', '/api/auth/session-cookie', async (env, req) => {
+  requireOrigin(env, req);
+  const h = req.headers.get('Authorization') || '';
+  const old = h.startsWith('Bearer ') ? h.slice(7) : '';
+  const m = await auth(env, req);
+  if (old) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(old)).run();
+  await audit(env, m.id, 'auth.session_cookie', m.id);
+  return loginResponse(env, req, m.id, { ok: true });
 });
 
 route('POST', '/api/auth/logout', async (env, req) => {
@@ -214,7 +245,7 @@ route('GET', '/api/me', async (env, req) => {
   const line = await env.DB.prepare('SELECT linked_at FROM line_identities WHERE member_id = ?').bind(m.id).first().catch(() => null);
   return json({
     member: { ...publicMember(m), address: await open(env, m.address_enc), emergency: await open(env, m.emergency_enc),
-      line_linked: !!line, line_linked_at: line ? line.linked_at : null, has_password: !!m.pass_hash },
+      line_linked: !!line, line_linked_at: line ? line.linked_at : null, has_password: !!m.pass_hash, consent_ok: m.consent_version === CONSENT_VERSION },
     counts,
   });
 });
@@ -224,9 +255,31 @@ route('PUT', '/api/me', async (env, req) => {
   const b = await body(req);
   await env.DB.prepare(
     `UPDATE members SET name=?, name_kana=?, birthdate=?, phone=?, lang=?, address_enc=?, emergency_enc=?, updated_at=? WHERE id=?`
-  ).bind(str(b.name, 80) || m.name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), str(b.lang, 5) || 'ja',
+  ).bind(str(b.name, 80) || m.name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja',
     await seal(env, str(b.address, 300)), await seal(env, str(b.emergency, 300)), now(), m.id).run();
   await audit(env, m.id, 'member.update', m.id);
+  return json({ ok: true });
+});
+
+// 規約・プライバシーの改定後の再同意
+route('POST', '/api/me/consent', async (env, req) => {
+  const m = await auth(env, req);
+  const b = await body(req);
+  if (b.consent !== CONSENT_VERSION) throw new HttpError(400, '利用規約・プライバシーポリシーへの同意が必要です');
+  const t = now();
+  await env.DB.prepare('UPDATE members SET consent_version = ?, consent_at = ?, updated_at = ? WHERE id = ?').bind(CONSENT_VERSION, t, t, m.id).run();
+  await recordConsent(env, m.id, CONSENT_VERSION, LANG_CODES.includes(b.lang) ? b.lang : 'ja', 'reconsent');
+  await audit(env, m.id, 'member.reconsent', m.id, { version: CONSENT_VERSION });
+  return json({ ok: true });
+});
+
+// 表示言語の保存（言語切替のたび。他の登録情報は変えない）
+const LANG_CODES = ['ja', 'en', 'zh-CN', 'zh-TW', 'ko', 'vi', 'id', 'th', 'fil', 'ne'];
+route('PATCH', '/api/me/lang', async (env, req) => {
+  const m = await auth(env, req);
+  const b = await body(req);
+  if (!LANG_CODES.includes(b.lang)) throw new HttpError(400, '言語の指定が正しくありません');
+  await env.DB.prepare('UPDATE members SET lang = ?, updated_at = ? WHERE id = ?').bind(b.lang, now(), m.id).run();
   return json({ ok: true });
 });
 
@@ -237,7 +290,7 @@ route('POST', '/api/me/withdraw', async (env, req) => {
   await env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(m.id).run();
   await env.DB.prepare('DELETE FROM line_identities WHERE member_id = ?').bind(m.id).run();
   await audit(env, m.id, 'member.withdraw', m.id);
-  return json({ ok: true });
+  return json({ ok: true }, 200, { 'Set-Cookie': cookieOf(COOKIE, '', 0) });
 });
 
 // ---------- 証明書 ----------
@@ -508,6 +561,7 @@ route('GET', '/api/staff/summary', async (env, req) => {
   const r = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM members WHERE role='member' AND status='active') AS members,
             (SELECT COUNT(*) FROM members WHERE role='member' AND identity_status='verified') AS verified,
+            (SELECT COUNT(*) FROM members WHERE role IN ('staff','admin') AND status='active') AS operators,
             (SELECT COUNT(*) FROM requests WHERE status IN ('received','quoted','approved','started')) AS open_requests,
             (SELECT COUNT(*) FROM requests WHERE status='received') AS new_requests,
             (SELECT COUNT(*) FROM certificates WHERE revoked_at IS NULL AND expires_at > ?) AS active_certs,
@@ -600,20 +654,20 @@ route('POST', '/api/staff/role', async (env, req) => {
   if (b.member_id === s.id) throw new HttpError(400, '自分の権限は変更できません');
   const r = await env.DB.prepare('UPDATE members SET role=?, updated_at=? WHERE id=?').bind(b.role, now(), str(b.member_id, 20)).run();
   if (!r.meta.changes) throw new HttpError(404, '会員IDが見つかりません');
-  // 管理者でなくなった人の認証アプリ登録は消す（再び管理者になったら登録し直し）
-  if (b.role !== 'admin') await env.DB.prepare('DELETE FROM admin_totp WHERE member_id = ?').bind(str(b.member_id, 20)).run();
+  // 職員・管理者でなくなった人の認証アプリ登録は消す（再び付与されたら登録し直し）
+  if (b.role === 'member') await env.DB.prepare('DELETE FROM admin_totp WHERE member_id = ?').bind(str(b.member_id, 20)).run();
   await audit(env, s.id, 'staff.role', b.member_id, { role: b.role });
   return json({ ok: true });
 });
 
 
 // ---------- 管理者（ADMIN）：LINEまたはメールでログイン → 認証アプリ（TOTP）の確認コード ----------
-// 初回だけ ADMIN_SETUP_TOKEN（secret）で管理者を登録。確認コードの有効時間は8時間。管理者の操作はすべてMFA済みのセッションに限る
+// 初回だけ ADMIN_SETUP_TOKEN（secret）で管理者を登録。確認コードの有効時間は8時間。職員・管理者の操作はすべてMFA済みのセッションに限る
 const MFA_SEC = 8 * 3600;
 const mfaFresh = (s) => !!(s.mfa_at && Date.now() - Date.parse(s.mfa_at) < MFA_SEC * 1000);
 async function staffAuth(env, req, roles) {
   const s = await auth(env, req, roles);
-  if (s.role === 'admin' && !mfaFresh(s)) throw new HttpError(403, '確認コードを入力してください', 'mfa_required');
+  if ((s.role === 'admin' || s.role === 'staff') && !mfaFresh(s)) throw new HttpError(403, '確認コードを入力してください', 'mfa_required');
   return s;
 }
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -649,7 +703,8 @@ const anyAdminEnrolled = async (env) => !!(await env.DB.prepare(
 route('GET', '/api/admin/state', async (env, req) => {
   const s = await auth(env, req);
   const own = await env.DB.prepare('SELECT enrolled_at FROM admin_totp WHERE member_id = ?').bind(s.id).first();
-  return json({ id: s.id, name: s.name, role: s.role, claimed: await anyAdminEnrolled(env), is_admin: s.role === 'admin', enrolled: !!(own && own.enrolled_at), mfa: s.role === 'admin' && mfaFresh(s) });
+  const op = s.role === 'admin' || s.role === 'staff';
+  return json({ id: s.id, name: s.name, role: s.role, claimed: await anyAdminEnrolled(env), is_admin: s.role === 'admin', is_staff: s.role === 'staff', enrolled: !!(own && own.enrolled_at), mfa: op && mfaFresh(s) });
 });
 
 // 認証アプリの登録開始：①管理者がまだ誰もいない → セットアップトークンが必要 ②管理者に指定済みで未登録の人 → そのまま
@@ -658,8 +713,9 @@ route('POST', '/api/admin/claim', async (env, req) => {
   await rateLimit(env, 'admin-claim:' + s.id, 5, 15);
   const b = await body(req);
   const own = await env.DB.prepare('SELECT enrolled_at FROM admin_totp WHERE member_id = ?').bind(s.id).first();
-  if (own && own.enrolled_at && s.role === 'admin') throw new HttpError(409, '認証アプリは登録済みです', 'already_enrolled');
-  if (s.role !== 'admin') {
+  const op = s.role === 'admin' || s.role === 'staff';
+  if (own && own.enrolled_at && op) throw new HttpError(409, '認証アプリは登録済みです', 'already_enrolled');
+  if (!op) {
     if (await anyAdminEnrolled(env)) { await audit(env, s.id, 'admin.claim', s.id, { result: 'already_claimed' }); throw new HttpError(403, '管理者はすでに登録済みです。既存の管理者に権限の付与を依頼してください', 'already_claimed'); }
     const t = str(b.setup_token, 200);
     if (!env.ADMIN_SETUP_TOKEN || !t || !safeEqual(t, env.ADMIN_SETUP_TOKEN)) { await audit(env, s.id, 'admin.claim', s.id, { result: 'denied' }); throw new HttpError(403, 'セットアップトークンが違います', 'denied'); }
@@ -677,15 +733,16 @@ route('POST', '/api/admin/mfa', async (env, req) => {
   const b = await body(req);
   const row = await env.DB.prepare('SELECT secret_enc, enrolled_at FROM admin_totp WHERE member_id = ?').bind(s.id).first();
   if (!row) throw new HttpError(403, 'この画面の権限がありません', 'denied');
-  if (row.enrolled_at && s.role !== 'admin') throw new HttpError(403, 'この画面の権限がありません', 'denied');
+  const op = s.role === 'admin' || s.role === 'staff';
+  if (row.enrolled_at && !op) throw new HttpError(403, 'この画面の権限がありません', 'denied');
   if (!(await totpOk(await open(env, row.secret_enc), str(b.code, 10)))) { await audit(env, s.id, 'admin.mfa', s.id, { result: 'fail' }); throw new HttpError(403, '確認コードが違います', 'mfa_failed'); }
   const t = now();
   const stmts = [env.DB.prepare('UPDATE sessions SET mfa_at = ? WHERE token_hash = ?').bind(t, s.sess_hash)];
   if (!row.enrolled_at) {
     // 管理者がいない状態で登録した場合だけ、ここで管理者に昇格（別の人が先に登録済みなら拒否）
-    if (s.role !== 'admin' && (await anyAdminEnrolled(env))) throw new HttpError(403, '管理者はすでに登録済みです', 'already_claimed');
+    if (!op && (await anyAdminEnrolled(env))) throw new HttpError(403, '管理者はすでに登録済みです', 'already_claimed');
     stmts.push(env.DB.prepare('UPDATE admin_totp SET enrolled_at = ? WHERE member_id = ?').bind(t, s.id));
-    stmts.push(env.DB.prepare("UPDATE members SET role = 'admin', updated_at = ? WHERE id = ?").bind(t, s.id));
+    if (!op) stmts.push(env.DB.prepare("UPDATE members SET role = 'admin', updated_at = ? WHERE id = ?").bind(t, s.id));
   }
   await env.DB.batch(stmts);
   await audit(env, s.id, row.enrolled_at ? 'admin.mfa' : 'admin.enroll', s.id);
@@ -709,10 +766,45 @@ route('GET', '/api/admin/staff', async (env, req) => {
   return json({ staff: results, me: s.id });
 });
 
+
+// ---------- 同意の記録（規約・プライバシーの版・言語・日時） ----------
+async function recordConsent(env, memberId, version, lang, via) {
+  await env.DB.prepare('INSERT INTO consents(member_id, version, lang, via, at) VALUES (?,?,?,?,?)')
+    .bind(memberId, version, String(lang || 'ja').slice(0, 8), via, now()).run();
+}
+
+// ---------- LINE Messaging API Webhook（受信専用） ----------
+// 返信・プッシュ送信はしない。本文・添付・LINEのユーザーIDは保存しない。
+// 署名（x-line-signature）を生のボディで検証し、webhookEventId で重複を除く。
+// 有効化の条件：secret LINE_MESSAGING_CHANNEL_SECRET を登録し、LINE側で Webhook URL を登録・利用ON。未設定時は 503
+route('POST', '/api/line/webhook', async (env, req) => {
+  if (!env.LINE_MESSAGING_CHANNEL_SECRET) throw new HttpError(503, 'webhook disabled');
+  const raw = await req.arrayBuffer();
+  if (raw.byteLength > 256 * 1024) throw new HttpError(413, 'too large');
+  const sig = req.headers.get('x-line-signature') || '';
+  const key = await crypto.subtle.importKey('raw', enc.encode(env.LINE_MESSAGING_CHANNEL_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const expect = b64(await crypto.subtle.sign('HMAC', key, raw));
+  if (!sig || !safeEqual(sig, expect)) throw new HttpError(401, 'invalid signature');
+  let data;
+  try { data = JSON.parse(new TextDecoder().decode(raw)); } catch { throw new HttpError(400, 'invalid json'); }
+  if (env.LINE_BOT_USER_ID && data.destination && data.destination !== env.LINE_BOT_USER_ID) throw new HttpError(403, 'wrong destination');
+  const events = Array.isArray(data.events) ? data.events.slice(0, 100) : [];
+  for (const ev of events) {
+    const id = str(ev.webhookEventId, 64);
+    if (!id) continue;
+    // 種類と時刻だけを記録（重複時は無視）。誰からのイベントかは保存しない
+    await env.DB.prepare('INSERT OR IGNORE INTO line_webhook_events(event_id, type, redelivery, event_at, received_at) VALUES (?,?,?,?,?)')
+      .bind(id, str(ev.type, 30), ev.deliveryContext && ev.deliveryContext.isRedelivery ? 1 : 0, ev.timestamp ? new Date(Number(ev.timestamp)).toISOString() : null, now()).run();
+  }
+  return json({ ok: true });
+});
+
 // ---------- エントリ ----------
 // ---------- LINEログイン（LINE Login v2.1 / PKCE） ----------
 // LINEログインは LINE アカウントの認証であり、法的な本人確認・身元保証・後見の権限ではない。
 // 必要な値：vars LINE_LOGIN_CHANNEL_ID・CALLBACK_URL ／ secrets LINE_LOGIN_CHANNEL_SECRET・SUB_PEPPER
+// 障害時は vars LINE_LOGIN_ENABLED = "off" でLINEログインだけ止める（メールログインと既存セッションは維持）
+const lineLoginOn = (env) => env.LINE_LOGIN_ENABLED !== 'off' && !!(env.LINE_LOGIN_CHANNEL_ID && env.LINE_LOGIN_CHANNEL_SECRET && env.SUB_PEPPER);
 const STATE_SEC = 600;          // ログイン開始〜戻りの猶予（10分）
 const PEND_SEC = 1800;          // LINE認証後〜会員登録完了の猶予（30分）
 const RETURN_ROUTES = ['home', 'support', 'cert', 'docs', 'account', 'contracts', 'pets', 'wishes', 'id', 'donate', 'admin'];
@@ -754,6 +846,7 @@ route('GET', '/auth/line/start', async (env, req) => {
   await rateLimit(env, 'lstart:' + (req.headers.get('CF-Connecting-IP') || 'x'), 30, 10);
   const r = url.searchParams.get('r');
   const ret = RETURN_ROUTES.includes(r) ? r : 'home';
+  if (!lineLoginOn(env)) return backToApp(env, 'disabled', ret);
   const st = await newState(env, { mode: 'login', ret, lang: url.searchParams.get('lang') || '' });
   return new Response(null, { status: 302, headers: { Location: authorizeUrl(env, url, st), 'Cache-Control': 'no-store' } });
 });
@@ -761,6 +854,7 @@ route('GET', '/auth/line/start', async (env, req) => {
 // 既存会員への紐付け：ログイン中に、パスワードで再確認して明示同意したときだけ
 route('POST', '/api/auth/line/link-start', async (env, req) => {
   const m = await auth(env, req);
+  if (!lineLoginOn(env)) throw new HttpError(503, 'LINEログインは一時停止中です');
   const b = await body(req);
   if (b.agree !== true) throw new HttpError(400, 'LINEとの連携への同意が必要です');
   if (m.pass_hash) {
@@ -771,7 +865,7 @@ route('POST', '/api/auth/line/link-start', async (env, req) => {
   const linked = await env.DB.prepare('SELECT 1 FROM line_identities WHERE member_id = ?').bind(m.id).first();
   if (linked) throw new HttpError(409, 'すでにLINEと連携しています');
   const url = new URL(req.url);
-  const st = await newState(env, { mode: 'link', member_id: m.id, ret: 'account', lang: str(b.lang, 5) });
+  const st = await newState(env, { mode: 'link', member_id: m.id, ret: 'account', lang: str(b.lang, 6) });
   return json({ url: authorizeUrl(env, url, st) });
 });
 
@@ -813,6 +907,7 @@ route('GET', '/auth/line/callback', async (env, req) => {
   if (link) {
     const m = await env.DB.prepare('SELECT id, status FROM members WHERE id = ?').bind(link.member_id).first();
     if (!m || m.status !== 'active') return backToApp(env, 'failed', st.return_to);
+    await dropCurrentSession(env, req);
     const token = await createSession(env, m.id);
     await audit(env, m.id, 'auth.line_login', m.id);
     return new Response(null, { status: 302, headers: { Location: retLocation(env, st.return_to), 'Set-Cookie': cookieOf(COOKIE, token, SESSION_DAYS * 86400), 'Cache-Control': 'no-store' } });
@@ -856,11 +951,13 @@ route('POST', '/api/auth/line/register', async (env, req) => {
   if (!email) email = 'line:' + id.toLowerCase();
   await env.DB.batch([
     env.DB.prepare(`INSERT INTO members(id,email,pass_hash,pass_salt,name,name_kana,birthdate,phone,lang,consent_version,consent_at,created_at,updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, email, '', '', name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), str(b.lang, 5) || 'ja', CONSENT_VERSION, t, t, t),
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, email, '', '', name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja', CONSENT_VERSION, t, t, t),
     env.DB.prepare('INSERT INTO line_identities(sub_hash,member_id,linked_at) VALUES (?,?,?)').bind(row.sub_hash, id, t),
     env.DB.prepare('DELETE FROM line_pending WHERE token_hash = ?').bind(row.token_hash),
   ]);
+  await recordConsent(env, id, CONSENT_VERSION, LANG_CODES.includes(b.lang) ? b.lang : 'ja', 'register_line');
   await audit(env, id, 'member.register_line', id);
+  await dropCurrentSession(env, req);
   const token = await createSession(env, id);
   const h = new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   h.append('Set-Cookie', cookieOf(COOKIE, token, SESSION_DAYS * 86400));
@@ -878,7 +975,7 @@ route('DELETE', '/api/me/line', async (env, req) => {
   return json({ ok: true });
 });
 
-route('GET', '/api/status', async (env) => json({ ok: true, line_login: !!(env.LINE_LOGIN_CHANNEL_ID && env.LINE_LOGIN_CHANNEL_SECRET && env.SUB_PEPPER), consent_version: CONSENT_VERSION }));
+route('GET', '/api/status', async (env) => json({ ok: true, line_login: lineLoginOn(env), consent_version: CONSENT_VERSION }));
 
 
 export default {

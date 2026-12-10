@@ -14,7 +14,10 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
-let token = store.get('gthl-token');
+// ログイン状態は HttpOnly の Cookie で持つ（画面側に認証トークンを保存しない）。'cookie' は Cookie 認証中の印
+// 従来の接続先へ切り替わった時だけ、トークンをメモリに置く（再読み込みで消える）
+let token = null;
+const LEGACY_TOKEN = store.get('gthl-token');
 let me = null;
 let catalog = null;
 
@@ -121,7 +124,7 @@ const PAGE = { cert: ['01', 'cert', 'var(--coral-soft)'], support: ['02', 'suppo
 let currentKey = 'home';
 const head = (eyebrow, title, lead = '') => {
   const [no, img, blk] = PAGE[currentKey] || ['', '', ''];
-  return `<div class="topbrand"><b>GOTO<i>LIFE</i></b><span class="small muted">GotoLink ID ｜ 運営：NPO法人 GO TO HAPPY LIFE</span></div>
+  return `<div class="topbrand"><b>GOTO<i>LIFE</i></b><span class="small muted">GotoLink ID ｜ 運営：NPO法人 GO TO HAPPY LIFE</span><span data-gl-slot></span></div>
    <div class="pagehead"><div><div class="no">${no ? no + ' / ' : ''}${eyebrow}</div><h1>${title}</h1>${lead ? `<p class="muted">${lead}</p>` : ''}</div>
    ${PAGE_PICT[currentKey] ? `<span class="headpict">${pict(PAGE_PICT[currentKey][0], PAGE_PICT[currentKey][1], 'xl')}</span>` : ''}</div>`;
 };
@@ -179,11 +182,11 @@ async function openTerms() {
   const [terms, privacy] = await Promise.all([load('terms.html'), load('privacy.html')]);
   modal(`
     <div class="row" style="justify-content:space-between"><h2>利用規約・プライバシーポリシー</h2><button class="btn sm ghost" data-close>閉じる</button></div>
-    <div class="termsbox" id="tb"><h3>利用規約</h3>${terms}<h3 style="margin-top:28px">プライバシーポリシー</h3>${privacy}<p class="small muted" style="margin-top:24px">以上</p></div>
+    <div class="termsbox" id="tb" data-gl-skip><h3>利用規約</h3>${terms}<h3 style="margin-top:28px">プライバシーポリシー</h3>${privacy}<p class="small muted" style="margin-top:24px">以上</p></div>
     <p class="small muted" id="tbmsg" style="margin:12px 0 0">最後までスクロールすると、同意できるようになります。</p>
     <div class="row" style="margin-top:12px"><button class="btn cta" id="tbok" disabled>同意する <span>↗</span></button></div>`, (m) => {
     const tb = $('#tb', m), ok = $('#tbok', m);
-    const check = () => { if (tb.scrollTop + tb.clientHeight >= tb.scrollHeight - 8) { ok.disabled = false; $('#tbmsg', m).textContent = '最後までお読みいただきました。'; } };
+    const check = () => { if (tb.scrollTop + tb.clientHeight >= tb.scrollHeight - 8) { ok.disabled = false; $('#tbmsg', m).textContent = '最後まで確認済み。'; } };
     tb.addEventListener('scroll', check); check();
     ok.onclick = () => {
       const a = $('#agree'); a.disabled = false; a.checked = true;
@@ -382,11 +385,12 @@ const LINE_ERR = {
   expired: 'ログインの有効期限が切れました。もう一度LINEでログインしてください。',
   failed: 'LINEでのログインを確認できませんでした。時間をおいて、もう一度お試しください。',
   conflict: 'このLINEアカウントは、別の会員と連携済みです。',
+  disabled: 'LINEでのログインは一時停止中です。メールアドレスでログインしてください。',
 };
 function lineStartUrl() {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
   const nx = q.get('next');
-  return API + '/auth/line/start?' + new URLSearchParams({ r: nx && /^[a-z]+$/.test(nx) ? nx : 'home', lang: (navigator.language || 'ja').startsWith('ja') ? 'ja' : (navigator.language || '') });
+  return API + '/auth/line/start?' + new URLSearchParams({ r: nx && /^[a-z]+$/.test(nx) ? nx : 'home', lang: window.GL ? GL.lang : 'ja' });
 }
 async function renderLineRegister(q) {
   let pend = null;
@@ -420,6 +424,7 @@ async function renderLineRegister(q) {
   bindSubmit($('#lf'), async (o) => {
     if (!o.agree) throw new Error('利用規約・プライバシーポリシーへの同意が必要です');
     o.consent = CONSENT;
+    o.lang = window.GL ? GL.lang : 'ja';
     const r = await api('/api/auth/line/register', { method: 'POST', body: o });
     token = 'cookie'; me = r.member;
     if (r.next === 'admin') { location.href = 'admin/'; return; }
@@ -489,9 +494,10 @@ function renderAuth(mode) {
   if (mode === 'register') bindRegisterExtras();
   bindSubmit($('#f'), async (o) => {
     const path = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
-    if (mode === 'register') o.consent = CONSENT;
+    if (mode === 'register') { o.consent = CONSENT; o.lang = window.GL ? GL.lang : 'ja'; }
+    if (API !== window.GTHL_API) o.token_mode = 'memory';
     const r = await api(path, { method: 'POST', body: o });
-    token = r.token; store.set('gthl-token', token);
+    token = r.token || 'cookie';
     me = r.member;
     const nx = new URLSearchParams(location.hash.split('?')[1] || '').get('next');
     if (nx === 'admin') { location.href = 'admin/'; return; }
@@ -508,7 +514,7 @@ async function renderHome() {
   const verified = me.identity_status === 'verified';
   const cert = store.get('gthl-cert');
   view.innerHTML = `
-  <div class="topbrand"><b>GOTO<i>LIFE</i></b><span class="small muted">GotoLink ID ｜ 運営：NPO法人 GO TO HAPPY LIFE</span></div>
+  <div class="topbrand"><b>GOTO<i>LIFE</i></b><span class="small muted">GotoLink ID ｜ 運営：NPO法人 GO TO HAPPY LIFE</span><span data-gl-slot></span></div>
   <section class="bento">
     <div class="tile t-hello">
       <div class="stack" style="gap:12px">
@@ -833,7 +839,7 @@ async function renderDocs() {
   me = mine.member;
   const cert = (c.certificates || []).find((x) => !x.revoked_at && Date.parse(x.expires_at) > Date.now());
   view.innerHTML = `<div class="doctool"><a class="btn ghost" href="#/docs">← 書類の一覧</a><span class="small muted">下線の空欄は書き込めます（保存はされません）</span><button class="btn coral" id="print">印刷・PDF保存</button></div>
-  <article class="paper">${doc.html(me, { wishes: w.wishes, pets: p.pets, cert })}${G.draftNote}</article>`;
+  <article class="paper" data-gl-skip>${doc.html(me, { wishes: w.wishes, pets: p.pets, cert })}${G.draftNote}</article>`;
   $('#print').onclick = () => window.print();
 }
 
@@ -890,7 +896,7 @@ async function renderAccount() {
       <div class="grid2"><label class="f">生年月日<input type="date" name="birthdate" value="${esc(m.birthdate)}"></label><label class="f">電話番号<input type="tel" name="phone" value="${esc(m.phone)}"></label></div>
       <label class="f">住所<input type="text" name="address" value="${esc(m.address)}"></label>
       <label class="f">緊急連絡先<input type="text" name="emergency" value="${esc(m.emergency)}" placeholder="氏名・続柄・電話番号"></label>
-      <label class="f">表示言語<select name="lang"><option value="ja">日本語</option></select></label>
+      <label class="f">表示言語<select name="lang">${(window.GL ? GL.LANGS : [['ja', '日本語']]).map(([c, n]) => `<option value="${c}" ${c === (window.GL ? GL.lang : 'ja') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <button class="btn coral" type="submit">保存</button>
     </form>
     <div class="stack">
@@ -906,7 +912,7 @@ async function renderAccount() {
       <div class="card stack"><h3>退会</h3><p class="small muted" style="margin:0">退会すると証明書は失効します。有料の契約がある場合は、契約ごとの解約・精算の手続きが別途必要です。</p><button class="btn ghost" id="wd">退会する</button></div>
     </div>
   </div>`;
-  bindSubmit($('#af'), async (o) => { await api('/api/me', { method: 'PUT', body: o }); toast('保存済み'); });
+  bindSubmit($('#af'), async (o) => { await api('/api/me', { method: 'PUT', body: o }); toast('保存済み'); if (window.GL && o.lang && o.lang !== GL.lang) GL.set(o.lang); });
   $('#out').onclick = () => signOut();
   if (/[?&]line=linked/.test(location.hash)) toast('LINEと連携しました');
   if ($('#llink')) $('#llink').onclick = async () => {
@@ -989,6 +995,28 @@ async function renderMyId() {
 // ---------------- ルーター ----------------
 const ROUTES = { docs: renderDocs, id: renderMyId, home: renderHome, cert: renderCert, support: renderSupport, pets: renderPets, wishes: renderWishes, contracts: renderContracts, donate: renderDonate, account: renderAccount, menu: renderMenu };
 
+// 規約・プライバシーの版が改定されたら、ログイン中の会員に再同意を求める（同意の版・言語・日時を記録）
+let consentChecked = false;
+async function consentGate() {
+  if (consentChecked) return true;
+  let r;
+  try { r = await api('/api/me'); } catch { return true; }
+  if (!r.member || r.member.consent_ok !== false) { consentChecked = true; return true; }
+  view.innerHTML = `<div class="card stack" style="max-width:640px;margin:8vh auto">
+    <h2>利用規約・プライバシーポリシーの改定</h2>
+    <p style="margin:0">続けて使うには、改定後の利用規約・プライバシーポリシーへの同意が必要です。</p>
+    <div class="terms"><button type="button" class="btn sm ghost" id="readterms">利用規約・プライバシーポリシーを読む</button>
+    <label class="check"><input type="checkbox" name="agree" id="agree" required disabled><span id="agreelbl">最後までお読みいただくと、同意にチェックできます</span></label></div>
+    <div class="row"><button class="btn cta" id="reagree">同意して続ける</button><button class="btn ghost" id="relogout">ログアウト</button></div></div>`;
+  $('#readterms').onclick = openTerms;
+  $('#relogout').onclick = () => signOut();
+  $('#reagree').onclick = async () => {
+    if (!$('#agree').checked) { toast('利用規約・プライバシーポリシーへの同意が必要です'); return; }
+    try { await api('/api/me/consent', { method: 'POST', body: { consent: CONSENT, lang: window.GL ? GL.lang : 'ja' } }); consentChecked = true; render(); } catch (e) { toast(e.message); }
+  };
+  return false;
+}
+
 async function render() {
   const key = (location.hash.replace(/^#\/?/, '').split(/[?/]/)[0]) || 'home';
   currentKey = key;
@@ -1010,6 +1038,7 @@ async function render() {
   document.querySelectorAll('[data-r]').forEach((a) => a.classList.toggle('active', a.dataset.r === key));
   try {
     if (PUBLIC[key]) { renderPublic(key); window.scrollTo(0, 0); return; }
+    if (!(await consentGate())) return;
     await (ROUTES[key] || renderHome)();
     window.scrollTo(0, 0);
   } catch (e) {
@@ -1018,12 +1047,28 @@ async function render() {
 }
 
 window.addEventListener('hashchange', render);
+// 言語の切替：画面を描き直し、ログイン中なら会員の表示言語として保存（次回ログイン時に復元）
+document.addEventListener('gl:lang', (e) => {
+  if (token) api('/api/me/lang', { method: 'PATCH', body: { lang: e.detail }, noLogout: true }).catch(() => {});
+  render();
+});
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 (async () => {
   try { const st = await api('/api/status', { noLogout: true }); LINE_LOGIN = !!st.line_login && API === window.GTHL_API; } catch {}
-  if (!token && LINE_LOGIN) {
+  // 以前の版で端末に保存したトークンは、Cookie のセッションに切り替えてから端末から消す
+  if (LEGACY_TOKEN && typeof LEGACY_TOKEN === 'string') {
+    store.del('gthl-token');
+    if (API === window.GTHL_API) {
+      token = LEGACY_TOKEN;
+      try { await api('/api/auth/session-cookie', { method: 'POST', noLogout: true }); } catch {}
+      token = null;
+    }
+  }
+  if (!token && API === window.GTHL_API) {
     try { const r = await api('/api/me', { noLogout: true }); if (r && r.member) { token = 'cookie'; me = r.member; } } catch {}
   }
+  // この端末で言語を選んでいなければ、会員の表示言語を使う
+  if (me && window.GL && !GL.chosen && GL.CODES.includes(me.lang) && me.lang !== GL.lang) GL.set(me.lang, { silent: true });
   render();
 })();
 })();

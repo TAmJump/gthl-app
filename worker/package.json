@@ -14,7 +14,9 @@
     "secret:line": "wrangler secret put LINE_LOGIN_CHANNEL_SECRET",
     "secret:pepper": "wrangler secret put SUB_PEPPER",
     "db:admin": "wrangler d1 execute gthl-db --remote --file=migrations/0003_admin.sql",
-    "secret:admin": "wrangler secret put ADMIN_SETUP_TOKEN"
+    "secret:admin": "wrangler secret put ADMIN_SETUP_TOKEN",
+    "db:consent": "wrangler d1 execute gthl-db --remote --file=migrations/0004_consent_webhook.sql",
+    "backup": "wrangler d1 export gthl-db --remote --output=backup-gthl-db.sql"
   },
   "devDependencies": {
     "wrangler": "^4"

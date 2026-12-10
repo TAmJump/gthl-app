@@ -181,3 +181,11 @@
 .vx .lineb:hover{filter:brightness(.95)}
 .vx .orline{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font-size:12px;color:var(--muted)}
 .vx .orline::before,.vx .orline::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* 多言語表示：長い訳語でもヘッダーと3つの柱が崩れないように */
+@media(max-width:640px){
+  .vx .vh .line-btn{white-space:normal;line-height:1.25;font-size:11.5px;max-width:40vw;text-align:center;padding:8px 12px}
+  .vx .vh .vin{gap:10px}
+  .vx .hnav{gap:10px}
+}
+.vx .trio small,.vx .trio b{overflow-wrap:anywhere;hyphens:auto}

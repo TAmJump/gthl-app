@@ -16,6 +16,8 @@ SQUARE_ENV = "production"
 # LINEログイン（チャネルIDは公開値。シークレットは wrangler secret put で設定し、ここには書かない）
 LINE_LOGIN_CHANNEL_ID = "2013103679"
 CALLBACK_URL = "https://life-api.115en.com/auth/line/callback"
+# 障害時は "off" にしてデプロイすると、LINEログインだけ停止（メールログインは継続）
+LINE_LOGIN_ENABLED = "on"
 
 [[d1_databases]]
 binding = "DB"
@@ -32,3 +34,5 @@ database_id = "4f6f157a-7d67-40da-8b4f-926ed8b81a26"
 # LINE_LOGIN_CHANNEL_SECRET  LINEログインのチャネルシークレット
 # SUB_PEPPER            LINEの利用者IDをハッシュ化するための秘密値（ランダム32バイト以上）
 # ADMIN_SETUP_TOKEN     最初の管理者を登録するときだけ使う合言葉（ランダム32バイト以上）
+# LINE_MESSAGING_CHANNEL_SECRET  Webhookを使う場合のみ（Messaging APIチャネルのシークレット）。未設定ならWebhookは503
+# LINE_BOT_USER_ID      Webhookの宛先確認用（任意。Messaging APIチャネルの「あなたのユーザーID」ではなくボットのユーザーID）
