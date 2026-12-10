@@ -12,7 +12,9 @@
     "deploy": "wrangler deploy",
     "db:line": "wrangler d1 execute gthl-db --remote --file=migrations/0002_line_login.sql",
     "secret:line": "wrangler secret put LINE_LOGIN_CHANNEL_SECRET",
-    "secret:pepper": "wrangler secret put SUB_PEPPER"
+    "secret:pepper": "wrangler secret put SUB_PEPPER",
+    "db:admin": "wrangler d1 execute gthl-db --remote --file=migrations/0003_admin.sql",
+    "secret:admin": "wrangler secret put ADMIN_SETUP_TOKEN"
   },
   "devDependencies": {
     "wrangler": "^4"

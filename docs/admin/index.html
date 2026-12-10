@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://life-api.115en.com http://localhost:8787; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ADMIN | GOTOLIFE</title>
+<meta name="theme-color" content="#F6BB60">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../v.css?v=33">
+<style>
+body{margin:0}
+.vx .vin{width:min(100% - 2*var(--side),1240px)}
+.ahero{padding:42px 0 18px}
+.ahero .eye{margin:0;font:800 12px var(--en);letter-spacing:.18em}
+.ahero h1{margin:4px 0 0;font:900 clamp(56px,10vw,104px)/1 var(--en);letter-spacing:-.04em}
+.ahero h1 b{color:var(--o)}
+.ahero .ja{margin:8px 0 0;font-weight:700;color:var(--muted)}
+.apulse{display:block;width:100%;height:44px;color:var(--o)}
+.amain{padding:18px 0 70px}
+.box{max-width:520px;border:2px solid var(--ink);padding:26px;background:#fff}
+.box h2{margin:0 0 8px;font-size:20px}
+.box p{margin:0 0 14px}
+.f{display:block;margin:0 0 12px}
+.f span{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px}
+.f input,.filters input,.filters select,.at input{width:100%;font:15px var(--jp);padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);box-sizing:border-box}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:800 13.5px var(--jp);padding:10px 18px;border:2px solid var(--ink);background:var(--o);color:var(--ink);border-radius:999px;cursor:pointer;text-decoration:none}
+.pill.ghost{background:#fff}
+.pill.sm{padding:5px 12px;font-size:12.5px}
+.pill.red{background:#fff;border-color:#c0392b;color:#c0392b}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.msg{min-height:1.2em;margin:10px 0 0;font-weight:700;font-size:13.5px}
+.msg.err{color:#c0392b}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:0 0 16px}
+.top .who{font-size:13px;font-weight:700;color:var(--muted)}
+.atabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.atabs button{font:800 13px var(--jp);padding:8px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer}
+.atabs button.on{background:var(--o)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:4px 0 16px}
+.kpis div{border:2px solid var(--ink);padding:14px 16px;background:#fff}
+.kpis b{display:block;font:900 30px var(--en)}
+.kpis span{font-size:12.5px;font-weight:700}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.filters input,.filters select{width:auto;min-width:160px}
+#pane{overflow-x:auto}
+.at{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;min-width:760px}
+.at th,.at td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+.at th{font-size:11.5px;color:var(--muted)}
+.at .s{font-size:12px;color:var(--muted)}
+.at .en{font-family:var(--en);font-weight:700}
+.tag{display:inline-block;font:800 11.5px var(--jp);padding:3px 9px;border:1.5px solid var(--ink);border-radius:999px;background:#fff}
+.tag.ok{background:#dff3e4;border-color:#1e7a3a;color:#1e7a3a}
+.tag.warn{background:#fff4dd;border-color:#a06a00;color:#7a5200}
+.tag.ng{background:#fde8e6;border-color:#c0392b;color:#c0392b}
+.note{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.qr{background:#fff;display:inline-block;border:2px solid var(--ink);margin:6px 0 10px}
+.code{max-width:220px;font:800 22px var(--en)!important;letter-spacing:.2em}
+.vf{padding:26px 0;border-top:1px solid var(--line);font-size:12.5px}
+.vf nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="vx">
+<header class="vh"><div class="vin"><a class="vbrand" href="../">GOTO<b>LIFE</b><small>ADMIN</small></a><nav class="hnav" aria-label="メニュー"><a href="../">LIFE</a><a href="../id.html">ID</a><a href="../pet.html">ANIMAL</a></nav></div></header>
+<section class="ahero"><div class="vin"><p class="eye">GOTOLIFE</p><h1>ADMI<b>N</b></h1><p class="ja">管理画面（運営責任者のみ）</p></div></section>
+<svg class="apulse" viewBox="0 0 1200 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22H520l14-16 16 32 14-26 10 10H1200" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+<main class="amain"><div class="vin"><div id="app"><noscript>JavaScriptを有効にしてください。</noscript></div></div></main>
+<footer class="vf"><div class="vin"><nav><a href="../terms.html">利用規約</a><a href="../privacy.html">プライバシーポリシー</a><a href="../staff.html">スタッフログイン</a></nav><small>&copy; 2026 GOTOLIFE by GO TO HAPPY LIFE</small></div></footer>
+</div>
+<script src="../config.js"></script>
+<script src="qrcode.js"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>

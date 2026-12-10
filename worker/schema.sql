@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   member_id TEXT NOT NULL,
   expires_at TEXT NOT NULL,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  mfa_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_member ON sessions(member_id);
 
@@ -167,4 +168,12 @@ CREATE TABLE IF NOT EXISTS line_pending (
   display_name TEXT,
   return_to TEXT,
   expires_at TEXT NOT NULL
+);
+
+-- 管理者（ADMIN）の二段階認証。秘密鍵は DATA_KEY で暗号化
+CREATE TABLE IF NOT EXISTS admin_totp (
+  member_id TEXT PRIMARY KEY,
+  secret_enc TEXT NOT NULL,
+  enrolled_at TEXT,
+  created_at TEXT NOT NULL
 );

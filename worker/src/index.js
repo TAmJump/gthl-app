@@ -22,7 +22,7 @@ const sha256 = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode
 const uid = (p) => p + '-' + randToken(9);
 
 class HttpError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+  constructor(status, message, code = '') { super(message); this.status = status; this.code = code; }
 }
 
 function corsHeaders(env, req) {
@@ -139,7 +139,7 @@ async function auth(env, req, roles = null) {
   }
   if (!/^[A-Za-z0-9_-]{20,}$/.test(token)) throw new HttpError(401, 'ログインしてください');
   const row = await env.DB.prepare(
-    `SELECT m.* , s.expires_at FROM sessions s JOIN members m ON m.id = s.member_id WHERE s.token_hash = ?`
+    `SELECT m.* , s.expires_at, s.mfa_at, s.token_hash AS sess_hash FROM sessions s JOIN members m ON m.id = s.member_id WHERE s.token_hash = ?`
   ).bind(await sha256(token)).first();
   if (!row || Date.parse(row.expires_at) < Date.now() || row.status !== 'active') throw new HttpError(401, 'ログインの有効期限が切れています');
   if (roles && !roles.includes(row.role)) throw new HttpError(403, 'この操作の権限がありません');
@@ -504,7 +504,7 @@ route('POST', '/api/square/webhook', async (env, req) => {
 
 // ---------- 職員 ----------
 route('GET', '/api/staff/summary', async (env, req) => {
-  await auth(env, req, ['staff', 'admin']);
+  await staffAuth(env, req, ['staff', 'admin']);
   const r = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM members WHERE role='member' AND status='active') AS members,
             (SELECT COUNT(*) FROM members WHERE role='member' AND identity_status='verified') AS verified,
@@ -517,7 +517,7 @@ route('GET', '/api/staff/summary', async (env, req) => {
 });
 
 route('GET', '/api/staff/requests', async (env, req) => {
-  const s = await auth(env, req, ['staff', 'admin']);
+  const s = await staffAuth(env, req, ['staff', 'admin']);
   const status = new URL(req.url).searchParams.get('status');
   const where = status && REQUEST_STATUS.includes(status) ? 'WHERE r.status = ?' : `WHERE r.status NOT IN ('done','cancelled')`;
   const stmt = env.DB.prepare(
@@ -532,7 +532,7 @@ route('GET', '/api/staff/requests', async (env, req) => {
 });
 
 route('PATCH', '/api/staff/requests/:id', async (env, req, p) => {
-  const s = await auth(env, req, ['staff', 'admin']);
+  const s = await staffAuth(env, req, ['staff', 'admin']);
   const b = await body(req);
   const r = await env.DB.prepare('SELECT * FROM requests WHERE id = ?').bind(p.id).first();
   if (!r) throw new HttpError(404, '見つかりません');
@@ -563,11 +563,12 @@ route('PATCH', '/api/staff/requests/:id', async (env, req, p) => {
 });
 
 route('GET', '/api/staff/members', async (env, req) => {
-  const s = await auth(env, req, ['staff', 'admin']);
+  const s = await staffAuth(env, req, ['staff', 'admin']);
   const q = str(new URL(req.url).searchParams.get('q'), 60);
   const like = '%' + q + '%';
   const { results } = await env.DB.prepare(
-    `SELECT id, name, name_kana, email, phone, identity_status, identity_method, identity_at, status, created_at FROM members
+    `SELECT id, name, name_kana, CASE WHEN email LIKE 'line:%' THEN '' ELSE email END AS email, phone, identity_status, identity_method, identity_at, status, created_at,
+            EXISTS(SELECT 1 FROM line_identities l WHERE l.member_id = members.id) AS line_linked FROM members
      WHERE role = 'member' AND (?1 = '' OR id LIKE ?2 OR name LIKE ?2 OR name_kana LIKE ?2 OR email LIKE ?2)
      ORDER BY created_at DESC LIMIT 100`
   ).bind(q, like).all();
@@ -577,7 +578,7 @@ route('GET', '/api/staff/members', async (env, req) => {
 
 // 本人確認（JPKI導入までは職員による対面・書類確認を記録）
 route('POST', '/api/staff/members/:id/identity', async (env, req, p) => {
-  const s = await auth(env, req, ['staff', 'admin']);
+  const s = await staffAuth(env, req, ['staff', 'admin']);
   const b = await body(req);
   const verified = b.verified !== false;
   await env.DB.prepare('UPDATE members SET identity_status=?, identity_method=?, identity_at=?, updated_at=? WHERE id=? AND role=?')
@@ -587,19 +588,125 @@ route('POST', '/api/staff/members/:id/identity', async (env, req, p) => {
 });
 
 route('GET', '/api/staff/audit', async (env, req) => {
-  await auth(env, req, ['admin']);
+  await staffAuth(env, req, ['admin']);
   const { results } = await env.DB.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 300').all();
   return json({ audit: results });
 });
 
 route('POST', '/api/staff/role', async (env, req) => {
-  const s = await auth(env, req, ['admin']);
+  const s = await staffAuth(env, req, ['admin']);
   const b = await body(req);
   if (!['member', 'staff', 'admin'].includes(b.role)) throw new HttpError(400, '権限の指定が正しくありません');
   if (b.member_id === s.id) throw new HttpError(400, '自分の権限は変更できません');
-  await env.DB.prepare('UPDATE members SET role=?, updated_at=? WHERE id=?').bind(b.role, now(), str(b.member_id, 20)).run();
+  const r = await env.DB.prepare('UPDATE members SET role=?, updated_at=? WHERE id=?').bind(b.role, now(), str(b.member_id, 20)).run();
+  if (!r.meta.changes) throw new HttpError(404, '会員IDが見つかりません');
+  // 管理者でなくなった人の認証アプリ登録は消す（再び管理者になったら登録し直し）
+  if (b.role !== 'admin') await env.DB.prepare('DELETE FROM admin_totp WHERE member_id = ?').bind(str(b.member_id, 20)).run();
   await audit(env, s.id, 'staff.role', b.member_id, { role: b.role });
   return json({ ok: true });
+});
+
+
+// ---------- 管理者（ADMIN）：LINEまたはメールでログイン → 認証アプリ（TOTP）の確認コード ----------
+// 初回だけ ADMIN_SETUP_TOKEN（secret）で管理者を登録。確認コードの有効時間は8時間。管理者の操作はすべてMFA済みのセッションに限る
+const MFA_SEC = 8 * 3600;
+const mfaFresh = (s) => !!(s.mfa_at && Date.now() - Date.parse(s.mfa_at) < MFA_SEC * 1000);
+async function staffAuth(env, req, roles) {
+  const s = await auth(env, req, roles);
+  if (s.role === 'admin' && !mfaFresh(s)) throw new HttpError(403, '確認コードを入力してください', 'mfa_required');
+  return s;
+}
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32enc(bytes) {
+  let bits = 0, val = 0, out = '';
+  for (const b of bytes) { val = (val << 8) | b; bits += 8; while (bits >= 5) { out += B32[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+  if (bits > 0) out += B32[(val << (5 - bits)) & 31];
+  return out;
+}
+function b32dec(str) {
+  let bits = 0, val = 0; const out = [];
+  for (const c of str.replace(/=+$/, '')) { const i = B32.indexOf(c); if (i < 0) continue; val = (val << 5) | i; bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } }
+  return new Uint8Array(out);
+}
+async function totpAt(secret, counter) {
+  const key = await crypto.subtle.importKey('raw', b32dec(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const msg = new Uint8Array(8); let c = counter;
+  for (let i = 7; i >= 0; i--) { msg[i] = c & 255; c = Math.floor(c / 256); }
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg));
+  const o = h[19] & 15;
+  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1e6).padStart(6, '0');
+}
+async function totpOk(secret, code) {
+  if (!/^\d{6}$/.test(String(code || ''))) return false;
+  const t = Math.floor(Date.now() / 30000);
+  for (const d of [-1, 0, 1]) if (safeEqual(await totpAt(secret, t + d), String(code))) return true;
+  return false;
+}
+const anyAdminEnrolled = async (env) => !!(await env.DB.prepare(
+  "SELECT 1 FROM admin_totp t JOIN members m ON m.id = t.member_id WHERE t.enrolled_at IS NOT NULL AND m.role = 'admin' AND m.status = 'active' LIMIT 1").first());
+
+route('GET', '/api/admin/state', async (env, req) => {
+  const s = await auth(env, req);
+  const own = await env.DB.prepare('SELECT enrolled_at FROM admin_totp WHERE member_id = ?').bind(s.id).first();
+  return json({ id: s.id, name: s.name, role: s.role, claimed: await anyAdminEnrolled(env), is_admin: s.role === 'admin', enrolled: !!(own && own.enrolled_at), mfa: s.role === 'admin' && mfaFresh(s) });
+});
+
+// 認証アプリの登録開始：①管理者がまだ誰もいない → セットアップトークンが必要 ②管理者に指定済みで未登録の人 → そのまま
+route('POST', '/api/admin/claim', async (env, req) => {
+  const s = await auth(env, req);
+  await rateLimit(env, 'admin-claim:' + s.id, 5, 15);
+  const b = await body(req);
+  const own = await env.DB.prepare('SELECT enrolled_at FROM admin_totp WHERE member_id = ?').bind(s.id).first();
+  if (own && own.enrolled_at && s.role === 'admin') throw new HttpError(409, '認証アプリは登録済みです', 'already_enrolled');
+  if (s.role !== 'admin') {
+    if (await anyAdminEnrolled(env)) { await audit(env, s.id, 'admin.claim', s.id, { result: 'already_claimed' }); throw new HttpError(403, '管理者はすでに登録済みです。既存の管理者に権限の付与を依頼してください', 'already_claimed'); }
+    const t = str(b.setup_token, 200);
+    if (!env.ADMIN_SETUP_TOKEN || !t || !safeEqual(t, env.ADMIN_SETUP_TOKEN)) { await audit(env, s.id, 'admin.claim', s.id, { result: 'denied' }); throw new HttpError(403, 'セットアップトークンが違います', 'denied'); }
+  }
+  const secret = b32enc(crypto.getRandomValues(new Uint8Array(20)));
+  await env.DB.prepare('INSERT OR REPLACE INTO admin_totp(member_id, secret_enc, enrolled_at, created_at) VALUES (?,?,NULL,?)').bind(s.id, await seal(env, secret), now()).run();
+  await audit(env, s.id, 'admin.claim', s.id, { result: 'pending' });
+  const label = encodeURIComponent('GOTOLIFE ADMIN:' + s.id);
+  return json({ otpauth: `otpauth://totp/${label}?secret=${secret}&issuer=GOTOLIFE&digits=6&period=30`, secret });
+});
+
+route('POST', '/api/admin/mfa', async (env, req) => {
+  const s = await auth(env, req);
+  await rateLimit(env, 'admin-mfa:' + s.id, 8, 15);
+  const b = await body(req);
+  const row = await env.DB.prepare('SELECT secret_enc, enrolled_at FROM admin_totp WHERE member_id = ?').bind(s.id).first();
+  if (!row) throw new HttpError(403, 'この画面の権限がありません', 'denied');
+  if (row.enrolled_at && s.role !== 'admin') throw new HttpError(403, 'この画面の権限がありません', 'denied');
+  if (!(await totpOk(await open(env, row.secret_enc), str(b.code, 10)))) { await audit(env, s.id, 'admin.mfa', s.id, { result: 'fail' }); throw new HttpError(403, '確認コードが違います', 'mfa_failed'); }
+  const t = now();
+  const stmts = [env.DB.prepare('UPDATE sessions SET mfa_at = ? WHERE token_hash = ?').bind(t, s.sess_hash)];
+  if (!row.enrolled_at) {
+    // 管理者がいない状態で登録した場合だけ、ここで管理者に昇格（別の人が先に登録済みなら拒否）
+    if (s.role !== 'admin' && (await anyAdminEnrolled(env))) throw new HttpError(403, '管理者はすでに登録済みです', 'already_claimed');
+    stmts.push(env.DB.prepare('UPDATE admin_totp SET enrolled_at = ? WHERE member_id = ?').bind(t, s.id));
+    stmts.push(env.DB.prepare("UPDATE members SET role = 'admin', updated_at = ? WHERE id = ?").bind(t, s.id));
+  }
+  await env.DB.batch(stmts);
+  await audit(env, s.id, row.enrolled_at ? 'admin.mfa' : 'admin.enroll', s.id);
+  return json({ ok: true });
+});
+
+route('POST', '/api/admin/lock', async (env, req) => {
+  const s = await auth(env, req);
+  await env.DB.prepare('UPDATE sessions SET mfa_at = NULL WHERE token_hash = ?').bind(s.sess_hash).run();
+  return json({ ok: true });
+});
+
+route('GET', '/api/admin/staff', async (env, req) => {
+  const s = await staffAuth(env, req, ['admin']);
+  const { results } = await env.DB.prepare(
+    `SELECT m.id, m.name, m.role, m.created_at, EXISTS(SELECT 1 FROM line_identities l WHERE l.member_id = m.id) AS line_linked,
+            (SELECT enrolled_at FROM admin_totp t WHERE t.member_id = m.id) AS mfa_enrolled_at
+     FROM members m WHERE m.role IN ('staff','admin') AND m.status = 'active' ORDER BY m.role, m.created_at`
+  ).all();
+  await audit(env, s.id, 'admin.staff.list');
+  return json({ staff: results, me: s.id });
 });
 
 // ---------- エントリ ----------
@@ -608,10 +715,11 @@ route('POST', '/api/staff/role', async (env, req) => {
 // 必要な値：vars LINE_LOGIN_CHANNEL_ID・CALLBACK_URL ／ secrets LINE_LOGIN_CHANNEL_SECRET・SUB_PEPPER
 const STATE_SEC = 600;          // ログイン開始〜戻りの猶予（10分）
 const PEND_SEC = 1800;          // LINE認証後〜会員登録完了の猶予（30分）
-const RETURN_ROUTES = ['home', 'support', 'cert', 'docs', 'account', 'contracts', 'pets', 'wishes', 'id', 'donate'];
+const RETURN_ROUTES = ['home', 'support', 'cert', 'docs', 'account', 'contracts', 'pets', 'wishes', 'id', 'donate', 'admin'];
 const UI_LOCALES = { ja: 'ja', en: 'en', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', ko: 'ko', vi: 'vi', id: 'id', th: 'th' };
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const appUrl = (env) => (env.APP_URL || 'https://life.115en.com').replace(/\/$/, '');
+const retLocation = (env, ret) => (ret === 'admin' ? appUrl(env) + '/admin/' : appUrl(env) + '/#/' + (ret === 'home' ? '' : ret));
 const callbackUrl = (env, url) => env.CALLBACK_URL || (url.origin + '/auth/line/callback');
 async function subHash(env, sub) {
   if (!env.SUB_PEPPER) throw new HttpError(500, 'SUB_PEPPER が未設定です');
@@ -707,7 +815,7 @@ route('GET', '/auth/line/callback', async (env, req) => {
     if (!m || m.status !== 'active') return backToApp(env, 'failed', st.return_to);
     const token = await createSession(env, m.id);
     await audit(env, m.id, 'auth.line_login', m.id);
-    return new Response(null, { status: 302, headers: { Location: appUrl(env) + '/#/' + (st.return_to === 'home' ? '' : st.return_to), 'Set-Cookie': cookieOf(COOKIE, token, SESSION_DAYS * 86400), 'Cache-Control': 'no-store' } });
+    return new Response(null, { status: 302, headers: { Location: retLocation(env, st.return_to), 'Set-Cookie': cookieOf(COOKIE, token, SESSION_DAYS * 86400), 'Cache-Control': 'no-store' } });
   }
   // 未登録：LINEの識別子を一時保存し、登録・規約同意の画面へ（名前・画像では既存会員と自動統合しない）
   const pend = randToken(32);
@@ -792,7 +900,7 @@ export default {
     } catch (e) {
       const status = e instanceof HttpError ? e.status : 500;
       if (status === 500) console.error(e && e.stack ? e.stack : e);
-      return json({ error: status === 500 ? 'サーバーエラーが発生しました' : e.message }, status, cors);
+      return json({ error: status === 500 ? 'サーバーエラーが発生しました' : e.message, ...(e.code ? { code: e.code } : {}) }, status, cors);
     }
   },
 };

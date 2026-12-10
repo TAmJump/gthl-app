@@ -47,6 +47,8 @@ async function render() {
   if (!token) return login();
   try { me = (await api('/api/me')).member; } catch { return; }
   if (!['staff', 'admin'].includes(me.role)) { token = null; sessionStorage.removeItem('gthl-staff'); return login(); }
+  // 管理者は確認コードつきの管理画面へ
+  if (me.role === 'admin') { location.href = 'admin/'; return; }
   const s = await api('/api/staff/summary');
   view.innerHTML = `
   <div class="row" style="justify-content:space-between;margin-bottom:20px">

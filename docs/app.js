@@ -398,7 +398,7 @@ async function renderLineRegister(q) {
     <div>
       <p class="eye">LINE — REGISTER</p>
       <div class="vhead" style="margin-bottom:24px"><h2>JOIN<small>LINEで登録</small></h2></div>
-      <p class="vlead" style="font-size:clamp(20px,2.6vw,28px)">LINEの確認ができました。<br><em>あと少し</em>で登録できます。</p>
+      <p class="vlead" style="font-size:clamp(20px,2.6vw,28px)">LINE確認済み。<br><em>あと少し</em>で登録完了。</p>
       <ul style="margin:20px 0 0;padding-left:1.2em;font-weight:700">
         <li>パスワードは不要です。次からは「LINEでログイン」だけで入れます</li>
         <li>LINEでのログインは、本人確認ではありません。本人確認は登録後に行います</li>
@@ -422,6 +422,7 @@ async function renderLineRegister(q) {
     o.consent = CONSENT;
     const r = await api('/api/auth/line/register', { method: 'POST', body: o });
     token = 'cookie'; me = r.member;
+    if (r.next === 'admin') { location.href = 'admin/'; return; }
     location.hash = r.next && r.next !== 'home' ? '#/' + r.next : '#/';
     render();
   });
@@ -493,6 +494,7 @@ function renderAuth(mode) {
     token = r.token; store.set('gthl-token', token);
     me = r.member;
     const nx = new URLSearchParams(location.hash.split('?')[1] || '').get('next');
+    if (nx === 'admin') { location.href = 'admin/'; return; }
     location.hash = nx && /^[a-z]+$/.test(nx) ? '#/' + nx : '#/';
     render();
   });

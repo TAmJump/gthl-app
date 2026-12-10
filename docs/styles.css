@@ -821,3 +821,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(246,187,96,.45);b
 }
 .paper table.kv,.paper table.grid{width:100%!important;display:table!important;max-width:none!important}
 .paper table.kv td{width:auto}
+
+/* スマホ表示の修正（2026-12-10）：生年月日欄のはみ出し・ヘッダーの折り返し・ホームのアイコン図のはみ出し */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.minimosaic{grid-template-columns:repeat(3,minmax(0,1fr));min-width:0}
+.minimosaic span{min-width:0;overflow:hidden}
+.minimosaic span svg{width:100%;height:auto}
+@media(max-width:700px){
+  .topbrand{flex-direction:column;align-items:flex-start;gap:6px}
+  .topbrand span{white-space:nowrap;font-size:12px}
+  .t-hello{grid-template-columns:minmax(0,1fr) 34%}
+  .minimosaic::after{inset:-6px 6px 6px -6px}
+}

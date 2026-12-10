@@ -36,7 +36,7 @@
   function foot() {
     return '<footer class="vf"><div class="vin"><nav aria-label="フッター">' +
       '<a href="' + BASE + 'terms.html">利用規約</a><a href="' + BASE + 'privacy.html">プライバシーポリシー</a>' +
-      '<a href="https://npo.115en.com/">NPO法人 GO TO HAPPY LIFE</a><a href="https://115en.com/">115en TOP</a><a href="' + BASE + 'staff.html">スタッフログイン</a>' +
+      '<a href="https://npo.115en.com/">NPO法人 GO TO HAPPY LIFE</a><a href="https://115en.com/">115en TOP</a><a href="' + BASE + 'staff.html">スタッフログイン</a><a href="' + BASE + 'admin/">管理者ログイン</a>' +
       '</nav><small>&copy; 2026 GOTOLIFE by GO TO HAPPY LIFE</small></div></footer>';
   }
   function operator(extra) {

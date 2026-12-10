@@ -31,3 +31,4 @@ database_id = "4f6f157a-7d67-40da-8b4f-926ed8b81a26"
 # SQUARE_WEBHOOK_URL    Webhook の通知先URL（署名検証に使用）
 # LINE_LOGIN_CHANNEL_SECRET  LINEログインのチャネルシークレット
 # SUB_PEPPER            LINEの利用者IDをハッシュ化するための秘密値（ランダム32バイト以上）
+# ADMIN_SETUP_TOKEN     最初の管理者を登録するときだけ使う合言葉（ランダム32バイト以上）
