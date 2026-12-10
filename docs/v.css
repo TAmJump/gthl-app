@@ -1,0 +1,179 @@
+/* VOICE型の公開ページ（GOTOLIFE／GotoLink／GotoLink Animal）。.vx の中だけに効く */
+.vx{--o:#F6BB60;--ink:#0A4369;--white:#fff;--muted:#4b5f72;--line:#dde3ea;--side:max(20px,5vw);--en:"Montserrat","Helvetica Neue",Arial,sans-serif;--jp:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;background:#fff;color:var(--ink);font:15px/1.9 var(--jp);-webkit-font-smoothing:antialiased}
+.vx.pet{--o:#F4A08A}
+.vx.idp{--o:#8FD3E8}
+.vx *{box-sizing:border-box}
+.vx a{color:inherit}
+.vx img{max-width:100%;height:auto;display:block}
+.vx .vin{width:min(100% - 2*var(--side),1120px);margin:0 auto}
+
+/* header */
+.vx .vh{position:sticky;top:0;z-index:10;background:var(--o);border-bottom:1px solid rgba(10,67,105,.18)}
+.vx .vh .vin{display:flex;justify-content:space-between;align-items:center;height:60px;gap:16px}
+.vx .vbrand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--en);font-weight:900;font-size:16px;letter-spacing:-.01em;line-height:1}
+.vx .vbrand b{color:#fff}
+.vx .vbrand small{font:700 10.5px var(--jp);letter-spacing:.06em;opacity:.8;margin-left:4px}
+.vx .hnav{display:flex;align-items:center;gap:18px;font-family:var(--en);font-weight:800;font-size:12px;letter-spacing:.14em}
+.vx .hnav a{text-decoration:none}
+.vx .hnav a.on{border-bottom:2px solid var(--ink)}
+.vx .line-btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;text-decoration:none;font:700 13px var(--jp);letter-spacing:.04em;padding:10px 16px;border-radius:999px;border:0;cursor:pointer}
+.vx .line-btn:hover{background:#fff;color:var(--ink)}
+.vx .line-btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+
+/* hero */
+.vx section.vhero{display:block;max-width:none;margin:0;padding:0;min-height:0;background:var(--o);overflow:hidden;position:relative}
+.vx section.vhero .vin{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,64px);min-height:calc(100svh - 60px);padding-block:clamp(40px,6vw,80px)}
+.vx .eye{margin:0 0 18px;font-family:var(--en);font-weight:800;font-size:clamp(12px,1.2vw,14px);letter-spacing:.24em}
+.vx .vhero h1{margin:0;font-family:var(--en);font-weight:900;font-size:clamp(52px,7.4vw,118px);line-height:.88;letter-spacing:-.045em}
+.vx .vhero h1 span{display:block;color:#fff}
+.vx .vhero .ja{margin:clamp(18px,2.4vw,30px) 0 0;font-weight:900;font-size:clamp(22px,3vw,38px);letter-spacing:.02em;line-height:1.4}
+.vx .vhero .vtag{display:inline-block;margin-top:18px;border:2px solid var(--ink);padding:6px 14px;font-weight:700;font-size:14px;letter-spacing:.1em}
+.vx .vhero .vacts{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(22px,3vw,36px)}
+.vx .status{font-family:var(--en);font-weight:800;font-size:12px;letter-spacing:.18em;align-self:center}
+.vx .mark{position:relative}
+.vx .pulse{display:block;width:100%;height:60px;color:#fff;margin-top:-6px}
+/* GOTOLIFE の3アイコン */
+.vx .trio{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,22px)}
+.vx .trio li{display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);padding:clamp(14px,2.4vw,28px) 8px;box-shadow:10px 10px 0 var(--ink)}
+.vx .trio img{width:100%;max-width:150px}
+.vx .trio b{font:900 clamp(11px,1.2vw,14px) var(--en);letter-spacing:.12em;text-align:center}
+.vx .trio small{font:700 12px var(--jp)}
+/* 写真・カードを置く枠（ずらしたブロック） */
+.vx .frame{position:relative;margin:0}
+.vx .frame img,.vx .frame svg{position:relative;z-index:1;border:3px solid var(--ink);background:#fff;width:100%}
+.vx .frame::before{content:"";position:absolute;inset:18px -18px -18px 18px;background:#fff;border:3px solid var(--ink)}
+
+/* section heads */
+.vx .vsec{padding-block:clamp(64px,9vw,120px)}
+.vx .vhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 40px;align-items:end;margin-bottom:40px}
+.vx .vhead h2{margin:0;font-family:var(--en);font-weight:900;font-size:clamp(36px,5.6vw,72px);line-height:1;letter-spacing:-.03em}
+.vx .vhead h2 small{display:block;font-family:var(--jp);font-weight:700;font-size:13px;letter-spacing:.16em;color:var(--muted);margin-top:10px}
+.vx .vhead p{margin:0;max-width:34em}
+.vx .vhead::after{content:"";grid-column:1/-1;height:40px;background:linear-gradient(var(--o),var(--o)) no-repeat 0 23px/100% 3px}
+
+/* about */
+.vx .vlead{font-weight:900;font-size:clamp(24px,3.4vw,44px);line-height:1.45;letter-spacing:-.01em;margin:0;max-width:20em}
+.vx .vlead em{font-style:normal;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--o) 60%,transparent) 62%)}
+.vx .vflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;border-top:2px solid var(--ink)}
+.vx .vflow div{padding:20px 18px 6px 0;border-right:1px solid var(--line)}
+.vx .vflow div+div{padding-left:18px}
+.vx .vflow div:last-child{border-right:0}
+.vx .vflow b{display:block;font-family:var(--en);font-weight:900;font-size:13px;letter-spacing:.16em;color:var(--ink);opacity:.55}
+.vx .vflow strong{display:block;font-size:18px;margin-top:6px}
+.vx .vflow span{display:block;font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.8}
+
+/* services */
+.vx .vsvc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.vx .vsvc>div,.vx .vsvc>a{display:flex;flex-direction:column;gap:6px;text-decoration:none;border:3px solid var(--ink);padding:clamp(20px,2.6vw,30px);background:#fff;transition:transform .15s,box-shadow .15s}
+.vx .vsvc>a:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--o)}
+.vx .vsvc img{width:72px;margin-bottom:8px}
+.vx .vsvc small{font-family:var(--en);font-weight:900;font-size:12px;letter-spacing:.2em;opacity:.6}
+.vx .vsvc b{font-size:21px;font-weight:900;line-height:1.4}
+.vx .vsvc span{font-size:13.5px;color:var(--muted);line-height:1.8}
+.vx .vsvc em{margin-top:auto;padding-top:14px;font-style:normal;font-family:var(--en);font-weight:800;font-size:11.5px;letter-spacing:.18em}
+.vx .vsvc .wide{grid-column:span 3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border:0;padding:0}
+.vx .vsvc .wide a{display:flex;align-items:center;gap:18px;text-decoration:none;border:3px solid var(--ink);padding:20px 24px;background:var(--o);transition:transform .15s,box-shadow .15s}
+.vx .vsvc .wide a:hover{transform:translate(-3px,-3px);box-shadow:10px 10px 0 var(--ink)}
+.vx .vsvc .wide b{font-family:var(--en);font-size:clamp(20px,2.2vw,28px);letter-spacing:-.01em}
+.vx .vsvc .wide span{color:var(--ink)}
+
+/* fees */
+.vx .fees{width:100%;border-collapse:collapse;border-top:2px solid var(--ink)}
+.vx .fees th,.vx .fees td{text-align:left;vertical-align:top;padding:16px 14px 16px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vx .fees th{font-weight:900;font-size:15px;width:38%}
+.vx .fees td b{display:inline-block;font-weight:900;padding:2px 10px;border:2px solid var(--ink);border-radius:999px;font-size:13px;white-space:nowrap}
+.vx .fees td b.free{background:var(--o)}
+.vx .fees td span{display:block;color:var(--muted);font-size:12.5px;margin-top:6px}
+.vx .fnote{margin-top:16px;font-size:13px;color:var(--muted)}
+
+/* conditions band */
+.vx .band{background:var(--o)}
+.vx .band .vhead h2 small{color:rgba(10,67,105,.72)}
+.vx .band .vhead::after{background:linear-gradient(#fff,#fff) no-repeat 0 23px/100% 3px}
+.vx .conds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.vx .conds div{background:#fff;border:2px solid var(--ink);padding:24px 20px;box-shadow:8px 8px 0 var(--ink)}
+.vx .conds small{display:block;font-family:var(--en);font-weight:900;font-size:12px;letter-spacing:.18em;opacity:.6}
+.vx .conds b{display:block;font-weight:900;font-size:clamp(20px,2.2vw,26px);line-height:1.35;margin-top:8px}
+.vx .conds span{display:block;font-size:13px;color:var(--muted);margin-top:8px;line-height:1.8}
+
+/* menu */
+.vx .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-left:1px solid var(--line)}
+.vx .menu a{position:relative;display:flex;flex-direction:column;gap:6px;padding:28px 24px 26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;min-height:190px;transition:background .25s}
+.vx .menu svg{width:40px;height:40px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vx .menu b{font-family:var(--en);font-weight:900;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.01em;line-height:1;margin-top:10px}
+.vx .menu span{font-weight:700;font-size:14px}
+.vx .menu em{margin-top:auto;font-style:normal;font-family:var(--en);font-weight:800;font-size:11.5px;letter-spacing:.18em;opacity:.6}
+.vx .menu a:hover{background:var(--o)}
+.vx .login-btn{display:inline-flex;align-items:center;padding:12px 22px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:900;font-size:14px;text-decoration:none;color:var(--ink);cursor:pointer}
+.vx .login-btn:hover{background:var(--ink);color:#fff}
+
+/* follow */
+.vx .fbox{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;border:3px solid var(--ink);padding:clamp(24px,4vw,48px);box-shadow:16px 16px 0 var(--o);background:#fff}
+.vx .qrph{aspect-ratio:1;border:3px dashed var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font:900 12px var(--en);letter-spacing:.24em}
+.vx .qrph span{font:700 13px var(--jp);letter-spacing:.04em;opacity:.7}
+.vx .fid{margin:0 0 18px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.vx .fid small{font-family:var(--en);font-weight:800;font-size:12px;letter-spacing:.24em;opacity:.6}
+.vx .fid b{font-family:var(--en);font-weight:900;font-size:clamp(30px,4.4vw,52px);line-height:1;letter-spacing:-.02em}
+.vx .fhow{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink)}
+.vx .fhow li{padding:14px 14px 0 0;font-weight:900;font-size:15px;line-height:1.5}
+.vx .fhow li+li{padding-left:14px;border-left:1px solid var(--line)}
+.vx .fhow b{display:block;font-family:var(--en);font-size:12px;letter-spacing:.16em;opacity:.55}
+.vx .fhow span{display:block;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:4px}
+
+/* notes / operator */
+.vx .notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink)}
+.vx .notes div{padding:24px 24px 26px 0;border-bottom:1px solid var(--line)}
+.vx .notes div:nth-child(2n){padding-left:24px;border-left:1px solid var(--line)}
+.vx .notes b{display:block;font-size:17px;font-weight:900}
+.vx .notes p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.vx .notes .warn b{color:#b94d38}
+.vx .op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink)}
+.vx .op div{padding:22px 20px 24px 0;border-right:1px solid var(--line)}
+.vx .op div+div{padding-left:20px}
+.vx .op div:last-child{border-right:0}
+.vx .op small{display:block;font-family:var(--en);font-weight:800;font-size:11.5px;letter-spacing:.18em;color:var(--muted)}
+.vx .op b{display:block;font-size:17px;margin-top:6px}
+
+.vx .vf{border-top:4px solid var(--o);padding:36px 0 48px}
+.vx .vf .vin{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px;align-items:center}
+.vx .vf nav{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px}
+.vx .vf nav a{text-decoration:none;border-bottom:1px solid var(--line)}
+.vx .vf small{font-family:var(--en);font-weight:700;font-size:11.5px;letter-spacing:.12em;color:var(--muted)}
+
+/* 登録・ログイン */
+.vx .joinwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(28px,5vw,64px);align-items:start}
+.vx .joinwrap .vcard{border:3px solid var(--ink);box-shadow:14px 14px 0 var(--o);padding:clamp(20px,3vw,32px);background:#fff}
+
+@media (max-width:860px){
+  .vx section.vhero .vin{grid-template-columns:1fr;min-height:0}
+  .vx .mark{order:-1}
+  .vx .vhead{grid-template-columns:1fr}
+  .vx .vflow,.vx .conds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vx .vflow div{padding:18px 14px 8px 0}
+  .vx .vflow div:nth-child(3){padding-left:0}
+  .vx .vflow div:nth-child(2n){border-right:0}
+  .vx .vsvc{grid-template-columns:1fr}
+  .vx .vsvc .wide{grid-column:auto;grid-template-columns:1fr}
+  .vx .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vx .menu a{min-height:150px;padding:22px 16px}
+  .vx .notes,.vx .op,.vx .joinwrap{grid-template-columns:1fr}
+  .vx .notes div,.vx .notes div:nth-child(2n){padding:18px 0;border-left:0}
+  .vx .op div,.vx .op div+div{padding:16px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .vx .fbox{grid-template-columns:1fr;box-shadow:10px 10px 0 var(--o)}
+  .vx .fhow{grid-template-columns:1fr}
+  .vx .fhow li+li{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .vx .fhow li{padding:12px 0}
+  .vx .fees th,.vx .fees td{display:block;width:auto;padding:0}
+  .vx .fees th{padding-top:16px}
+  .vx .fees td{padding:6px 0 16px}
+  .vx .fees tr{display:block;border-bottom:1px solid var(--line)}
+  .vx .fees th,.vx .fees td{border:0}
+}
+@media (max-width:520px){
+  .vx .vbrand small{display:none}
+  .vx .hnav .t{display:none}
+  .vx .line-btn{padding:8px 12px;font-size:12px}
+  .vx .conds{grid-template-columns:1fr}
+  .vx .trio li{box-shadow:6px 6px 0 var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){.vx *{transition:none!important}}

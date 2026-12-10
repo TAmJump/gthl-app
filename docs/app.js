@@ -220,45 +220,158 @@ function bindPick(root, list, render) {
   });
 }
 
-function renderAuth(mode = 'register') {
+const MI = {
+  reg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  talk: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  cert: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/><circle cx="16" cy="16" r="2"/></svg>',
+  doc: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></svg>',
+  pet: '<svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 3-4 2-2 1-4 0-4-2z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  id: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h4"/></svg>'
+};
+// 誰が払うか（内容によって負担する側が変わる）
+const FEES = [
+  ['登録・本人確認・基本の証明書', '無料', 'free', '本人の登録、本人確認、GOTOLIFE 会員の証明は費用なし'],
+  ['入院・入所のときの身元保証', '受け入れる病院・施設', '', '受入先と引受契約を結び、緊急連絡・手続き・退院退所時の対応を引き受ける'],
+  ['賃貸の保証（緊急連絡・退去時の手続き）', '家主・管理会社', '', '契約の内容によっては本人と分担。家賃の金銭保証は提携する保険会社の商品で行う'],
+  ['就職・雇用のときの身元保証', '雇用する会社', '', '社員の身元保証・緊急連絡先として。福利厚生として会社単位でも契約できる'],
+  ['生活支援（付き添い・手続きの代行・見守り）', '本人', '', '使った分だけの都度払い。内容と単価は事前に書面で提示'],
+  ['死後事務（葬儀・納骨・役所の手続き・遺品の整理）', '本人', '', '預託金で前もって準備。運営資金とは分けて管理し、使った内訳を報告する'],
+  ['後見（任意後見・見守り契約・財産管理）', '本人', '', '受任や手続きは弁護士・司法書士と連携。専門職の報酬は専門職との契約による'],
+  ['ペットの引受け・預かり・見送り', '本人', '', 'GotoLink Animal。ペット保険や預託金での準備もできる']
+];
+function renderLanding() {
   document.body.classList.add('guest');
-  const U = window.UIDX, UB = U.landingBlocks();
-  view.innerHTML = `
-  ${U.pubHead('')}
-  <section class="impact gl-impact">
-    <div class="inner">
-      <div class="top">
-        <h1>GOTOLIFE.</h1>
-        <ul class="icons" aria-label="事業領域">
-          <li><img src="img/guarantee.svg" alt="" width="640" height="540"><b>GUARANTEE</b></li>
-          <li><img src="img/lifelong.svg" alt="" width="640" height="540"><b>LIFE SUPPORT</b></li>
-          <li><img src="img/guardian.svg" alt="" width="640" height="540"><b>GUARDIANSHIP</b></li>
+  const V = window.VX, go = (h) => (token ? h : '#/join');
+  view.innerHTML = `<div class="vx">
+  ${V.head('life')}
+  <section class="vhero" id="top">
+    <div class="vin">
+      <div>
+        <p class="eye">NERIMA → JAPAN — by GO TO HAPPY LIFE</p>
+        <h1>GOTO<span>LIFE.</span></h1>
+        <p class="ja">あなたの存在に、<br>保証人は必要ですか。</p>
+        <span class="vtag">練馬区から｜身元保証・終身サポート・後見</span>
+        <div class="vacts">
+          ${V.lineBtn()}
+          <a class="login-btn" href="#/join">登録・ログイン</a>
+          <span class="status">受付開始の準備中</span>
+        </div>
+      </div>
+      <div class="mark">
+        <ul class="trio" aria-label="事業領域">
+          <li><img src="img/guarantee.svg" alt="" width="640" height="540"><b>GUARANTEE</b><small>身元保証</small></li>
+          <li><img src="img/lifelong.svg" alt="" width="640" height="540"><b>LIFE SUPPORT</b><small>終身サポート</small></li>
+          <li><img src="img/guardian.svg" alt="" width="640" height="540"><b>GUARDIAN</b><small>後見</small></li>
         </ul>
       </div>
-      <svg class="line" viewBox="0 0 1200 120" aria-hidden="true"><path d="M0 70H566M634 70H1200M600 104L570 72C553 55 563 30 585 31C594 32 600 40 600 47C600 40 606 32 615 31C637 30 647 55 630 72Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-      <p class="tag"><span>あなたの存在に、</span><span class="big">保証人は必要ですか。</span></p>
-      <div class="acts"><button type="button" class="btn cta" data-go="join">無料で登録する <span>↓</span></button></div>
-      <div class="base"><span>NERIMA</span><small>身元保証 · 終身サポート · 後見</small></div>
+    </div>
+    ${V.pulse}
+  </section>
+
+  <section class="vsec" id="about">
+    <div class="vin">
+      <div class="vhead"><h2>ABOUT<small>GOTOLIFE について</small></h2><p>病院・施設・家主・会社に「保証人は？」と聞かれたときの窓口。家族の代わりに必要な対応を、NPO法人 GO TO HAPPY LIFE が引き受ける。</p></div>
+      <p class="vlead">人を保証するのではなく、<br><em>必要な対応</em>を保証する。</p>
+      <div class="vflow">
+        <div><b>01</b><strong>登録する</strong><span>LINEかこのサイトから無料で登録。本人確認まで。</span></div>
+        <div><b>02</b><strong>相談する</strong><span>求められた場面（入院・入所・賃貸・就職）と、必要な範囲を選ぶ。</span></div>
+        <div><b>03</b><strong>契約する</strong><span>重要事項を書面で説明してから契約。契約書と証明書をアプリで発行。</span></div>
+        <div><b>04</b><strong>支える</strong><span>緊急連絡、入退院・入退所の手続き、生活支援、死後事務。記録はアプリで共有。</span></div>
+      </div>
     </div>
   </section>
-  <section class="hero uidhero" id="join">
-    <div class="stack gl-intro" style="gap:0">
-      <div class="eyebrow">GOTOLIFE ｜ 身元保証・終身サポート・後見</div>
-      <h1 style="margin-top:18px">保証人を求められたら、<br>まず、<span class="lplogo inl">GOTO<i>LIFE</i></span>へ。</h1>
-      <div class="zeroband"><b>¥0</b><span>本人の費用はかかりません。<br>費用は、受け入れる側が負担する仕組み。</span></div>
-      <p>病院・施設・家主・企業が求める「身元保証」を、本人確認・緊急連絡・生活支援・後見の相談・死後事務に分けて引き受けます。年齢、国籍、家族構成、これまでの人生を問わず登録できます。</p>
-      <div class="scenebox" id="heroScene">
-        <div class="k">どの場面で求められましたか？</div>
-        ${pick(SCENES, 0, sceneD)}
+
+  <section class="vsec" id="services" style="padding-top:0">
+    <div class="vin">
+      <div class="vhead"><h2>SERVICE<small>GOTOLIFE でできること</small></h2><p>身元保証・終身サポート・後見の3つ。本人を確かめる仕組みが GotoLink ID、ペットの分野が GotoLink Animal。</p></div>
+      <div class="vsvc">
+        <div><img src="img/guarantee.svg" alt=""><small>GUARANTEE</small><b>身元保証</b><span>入院・入所・賃貸・就職で求められる保証を、緊急連絡・手続き・支援に分けて引き受ける。金銭の保証は提携する保険会社の商品で。</span></div>
+        <div><img src="img/lifelong.svg" alt=""><small>LIFE SUPPORT</small><b>終身サポート</b><span>入退院の付き添いと手続き、見守り、生活支援。生前・死後の希望を記録し、死後事務まで。</span></div>
+        <div><img src="img/guardian.svg" alt=""><small>GUARDIAN</small><b>後見</b><span>任意後見・見守り契約・財産管理の相談。受任や登記の手続きは弁護士・司法書士と連携。</span></div>
+        <div class="wide">
+          <a href="id.html">${MI.id.replace('<svg', '<svg style="width:44px;height:44px;stroke:#0A4369;fill:none;stroke-width:2;flex:none"')}<div><b>GotoLink ID</b><br><span>一人に一つのID。本人確認・証明書・緊急連絡をつなぐ &rarr;</span></div></a>
+          <a href="pet.html">${MI.pet.replace('<svg', '<svg style="width:44px;height:44px;stroke:#0A4369;fill:none;stroke-width:2;flex:none"')}<div><b>GotoLink ANIMAL</b><br><span>飼い主に何かあったときのペットの行き先 &rarr;</span></div></a>
+        </div>
       </div>
-      <div class="metrics speed">
-        <div><small class="k">REGISTER</small><b>¥0</b><small>本人の登録・本人確認・基本証明書</small></div>
-        <div><small class="k">CERTIFICATE</small><b>5<span>min</span></b><small>保証証明書の最短発行目標</small></div>
-        <div><small class="k">RESPONSE</small><b>30<span>min</span></b><small>支援業務の着手目標</small></div>
-      </div>
-      <p class="micro">時間は設計目標であり、到着・完了を約束するものではありません。金銭の保証は提携する保険会社の商品で行います。</p>
     </div>
-    <div class="formwrap"><div class="card">
+  </section>
+
+  <section class="vsec" id="fees" style="padding-top:0">
+    <div class="vin">
+      <div class="vhead"><h2>FEES<small>誰が払うか</small></h2><p>費用を負担する側は、サービスの内容で変わる。保証を求める側が負担するものと、本人が使った分を払うものに分かれる。</p></div>
+      <table class="fees"><tbody>
+        ${FEES.map((f) => `<tr><th>${f[0]}</th><td><b class="${f[2]}">${f[1]}</b><span>${f[3]}</span></td></tr>`).join('')}
+      </tbody></table>
+      <p class="fnote">金額は、契約の前に重要事項説明書でお知らせします。寄付や遺贈を契約の条件にすることはありません。</p>
+    </div>
+  </section>
+
+  <section class="vsec band" id="join-cond">
+    <div class="vin">
+      <div class="vhead"><h2>JOIN<small>利用できる方</small></h2></div>
+      <div class="conds">
+        <div><small>AREA</small><b>練馬区から<br>開始</b><span>練馬区に住んでいる・働いている・入院入所先が練馬区。順次全国へ。</span></div>
+        <div><small>ANYONE</small><b>年齢・国籍を<br>問いません</b><span>家族がいてもいなくても。日本語が話せなくても。</span></div>
+        <div><small>FREE</small><b>登録・本人確認<br>無料</b><span>基本の証明書まで、本人の費用はかかりません。</span></div>
+        <div><small>PARTNER</small><b>病院・施設・<br>家主・会社も</b><span>受け入れる側の登録・契約も受け付けます。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vsec" id="menu">
+    <div class="vin">
+      <div class="vhead"><h2>MENU<small>メニュー</small></h2><p>LINEのメニューと同じ6つの入口。</p></div>
+      <div class="menu">
+        <a href="${token ? '#/account' : '#/join'}">${MI.reg}<b>REGISTER</b><span>登録・ログイン</span><em>OPEN &rarr;</em></a>
+        <a href="${go('#/support')}">${MI.talk}<b>CONSULT</b><span>相談・申込</span><em>OPEN &rarr;</em></a>
+        <a href="${go('#/cert')}">${MI.cert}<b>CERTIFICATE</b><span>身元保証の証明書</span><em>OPEN &rarr;</em></a>
+        <a href="${go('#/docs')}">${MI.doc}<b>DOCUMENTS</b><span>契約書・書類</span><em>OPEN &rarr;</em></a>
+        <a href="pet.html">${MI.pet}<b>ANIMAL</b><span>ペット</span><em>GotoLink ANIMAL &rarr;</em></a>
+        <a href="mailto:info@115en.com?subject=${encodeURIComponent('GOTOLIFE お問い合わせ')}">${MI.mail}<b>CONTACT</b><span>お問い合わせ</span><em>MAIL &rarr;</em></a>
+      </div>
+    </div>
+  </section>
+
+  ${V.follow()}
+
+  <section class="vsec" id="rules">
+    <div class="vin">
+      <div class="vhead"><h2>RULES<small>大切なこと</small></h2></div>
+      <div class="notes">
+        <div><b>説明してから契約します</b><p>サービスの内容・費用・解約と返金・預託金の管理方法を、重要事項説明書で説明してから契約します。</p></div>
+        <div><b>預託金は運営資金と分けて管理</b><p>死後事務などの預託金は運営資金と分けて管理し、求めに応じて出入りを報告します。</p></div>
+        <div><b>寄付・遺贈を条件にしません</b><p>契約の条件として、寄付や遺贈をお願いすることはありません。</p></div>
+        <div class="warn"><b>緊急の相談窓口ではありません</b><p>急な病気やけが、事件・事故は 119番・110番へ。医療行為・法律上の代理は、医師・弁護士などの専門職が行います。</p></div>
+      </div>
+    </div>
+  </section>
+
+  ${V.operator()}
+  ${V.foot()}
+  </div>`;
+}
+
+function renderAuth(mode) {
+  if (!mode) mode = new URLSearchParams(location.hash.split('?')[1] || '').get('m') || 'register';
+  document.body.classList.add('guest');
+  const V = window.VX;
+  view.innerHTML = `<div class="vx">
+  ${V.head('life')}
+  <section class="vsec band" style="padding-block:clamp(40px,6vw,80px)">
+    <div class="vin joinwrap">
+      <div>
+        <p class="eye">REGISTER / LOGIN</p>
+        <div class="vhead" style="margin-bottom:24px"><h2>JOIN<small>登録・ログイン</small></h2></div>
+        <p class="vlead" style="font-size:clamp(20px,2.6vw,30px)">登録と本人確認は無料。<br>身元保証の証明書まで、<em>このアプリ</em>で。</p>
+        <ul style="margin:20px 0 0;padding-left:1.2em;font-weight:700">
+          <li>登録後、相談・申込・書類の受け取りができます</li>
+          <li>マイナンバー（12桁の個人番号）やカード番号は登録しません</li>
+          <li>病院・施設・家主・会社の方は <a href="mailto:info@115en.com?subject=${encodeURIComponent('GOTOLIFE 受入側の登録')}">info@115en.com</a> へ</li>
+        </ul>
+        <p style="margin-top:24px"><a class="login-btn" href="#/">&larr; GOTOLIFE トップ</a></p>
+      </div>
+      <div class="vcard">
       <div class="segs"><button type="button" data-m="register" class="${mode === 'register' ? 'on' : ''}">無料登録</button><button type="button" data-m="login" class="${mode === 'login' ? 'on' : ''}">ログイン</button></div>
       ${mode === 'register' ? `
       <form id="f" class="stack">
@@ -286,216 +399,13 @@ function renderAuth(mode = 'register') {
         <label class="f">パスワード<input type="password" name="password" required autocomplete="current-password"></label>
         <button class="btn" type="submit">ログイン</button>
       </form>`}
-    </div></div>
-  </section>
-
-  <section class="lp" id="lp-life">
-    <div class="eyebrow">WHAT'S IN GOTOLIFE.</div>
-    <h1>GOTOLIFE の中身。</h1>
-    <p>GOTOLIFE は、NPO法人 GO TO HAPPY LIFE が運営する身元保証・終身サポート・後見の事業。本人を確かめ、つなぐ仕組みが GotoLink（UNIVERSAL ID）、ペットを引き受けるのが GotoLink Animal。</p>
-    <div class="lifemap">
-      <div class="lm-top"><span class="lplogo">GOTO<i>LIFE</i></span><small>身元保証・終身サポート・後見｜運営 NPO法人 GO TO HAPPY LIFE</small></div>
-      <div class="lm-cols">
-        <a class="lm-svc" href="#/" data-jump="lp-how">${pict('14', 0, 'md')}<b>身元保証</b><span>入院・入所・賃貸・就職で求められる保証を、確認・連絡・支援と保険に分けて引き受ける</span></a>
-        <a class="lm-svc" href="#/" data-jump="lp-fields">${pict('21', 0, 'md')}<b>終身サポート</b><span>入退院の手続き、見守り、生活支援、生前・死後の希望の記録、死後事務まで</span></a>
-        <a class="lm-svc" href="#/" data-jump="lp-net">${pict('10', 0, 'md')}<b>後見</b><span>任意後見・見守り契約・財産管理の相談。受任や手続きは弁護士・司法書士と連携</span></a>
-      </div>
-      <div class="lm-on"><span>GOTOLIFE の中で使う仕組みと分野</span></div>
-      <div class="lm-sub">
-        <a class="lm-brand" href="#/" data-jump="lp-link">${U.uic('identity', 'xl')}<div><b>Goto<i>Link</i></b><small>UNIVERSAL ID ｜ カードとシステム</small><span>本人確認・証明書・緊急連絡・権限・記録を、一人に一つのIDでつなぐ</span></div></a>
-        <a class="lm-brand" href="pet.html">${pict('24', 0, 'lg')}<div><b>Goto<i>Link</i> Animal</b><small>ペットの余生・アフターケア</small><span>飼い主に何かあったときの預かり・新しい家族・看取り・火葬・メモリアルグッズ</span></div></a>
+    
       </div>
     </div>
   </section>
-
-  <section class="lp band" id="lp-how">
-    <div class="eyebrow">HOW IT WORKS.</div>
-    <h1>本人は無料。<br>費用は、受け入れる側が。</h1>
-    <p>保証人を必要としているのは、受け入れる側。だから費用も、受け入れる側が負担する。お金の保証は保険会社へ、人の手が要る部分はGOTOLIFEが引き受けます。</p>
-    <div class="how">
-      <div class="hnode"><small>PERSON</small><strong>本人</strong><span>無料で登録<br>本人確認・連絡先・意思</span><em>¥0</em></div>
-      <div class="harrow">→<small>QRで照会</small></div>
-      <div class="hnode core"><small>GOTOLIFE</small><strong>確認・連絡・支援</strong><span>本人確認／24時間の緊急連絡<br>入退院・手続き／死後事務</span></div>
-      <div class="harrow">←<small>利用料</small></div>
-      <div class="hnode"><small>ACCEPTOR</small><strong>受け入れる側</strong><span>病院・施設・家主<br>企業・学校</span><em>費用負担</em></div>
-      <div class="hins"><small>INSURER</small><strong>保険会社</strong><span>未払い・原状回復・損害の補填（金銭の保証）</span></div>
-    </div>
-    <ol class="steps">
-      <li><b>01</b>受け入れる側が契約し、書類に登録用QRを入れる</li>
-      <li><b>02</b>本人がQRから無料登録（約5分）</li>
-      <li><b>03</b>受け入れる側が証明書を照会し、受け入れが決まる</li>
-      <li><b>04</b>入院・退去・死亡などのときにGOTOLIFEが動く</li>
-    </ol>
-  </section>
-
-  <section class="lp band" id="lp-people">
-    <div class="eyebrow">PEOPLE, NOT LABELS.</div>
-    <h1>保証人がいない理由は、<br>年齢ではない。</h1>
-    <p>頼れる人がいない、または頼れない事情がある。既存の制度は対象者ごとに縦割りで、期間も短い。GOTOLIFEは制度を置き換えず、制度の前後と隙間をつなぎます。</p>
-    <div class="scenebox wide onband" id="peopleBox">${pick(PEOPLE, 0, personD)}</div>
-    <aside>現役の暴力団員・反社会的勢力に該当する方は対象外です。暴力団を離脱した方は、警察・暴力追放運動推進センターが離脱を確認した場合に限り受け付けます。犯罪歴は、それだけを理由にお断りしません。</aside>
-  </section>
-
-${UB.link}
-
-  <section class="lp petband">
-    <a href="pet.html" class="petlink">
-      <span class="pl-ic">${pict('24', 0, 'lg')}</span>
-      <span class="pl-t"><small>PET LIFE &amp; AFTERCARE</small><b>飼い主に何かあっても、この子の暮らしは続く。</b><span>預かり・新しい家族・看取り・火葬・メモリアルグッズまで</span></span>
-      <span class="pl-go">ペットのページへ ↗</span>
-    </a>
-  </section>
-
-  <section class="lp" id="lp-biz">
-    <div class="eyebrow">FOR ORGANIZATIONS.</div>
-    <div class="lp2">
-      <div>
-        <h1>受け入れる側の、<br>不安を引き受ける。</h1>
-        <p>保証人がいないことだけを理由に入院・入所を拒むことは、医師法19条等に抵触します（厚生労働省通知）。断る代わりに、GOTOLIFEを契約に組み込んでください。</p>
-        <div class="row" style="gap:8px;margin-top:18px"><a class="btn cta" href="mailto:info@115en.com?subject=${encodeURIComponent('法人・施設向けサービスについて')}">お問い合わせ <span>↗</span></a></div>
-        <p class="small muted" style="margin-top:12px">料金は登録者あたりの月額、または受け入れ1件あたり。実証で実数を取ってから個別にお見積りします。</p>
-      </div>
-      <div class="packs">${PACKS.map((p) => `<div class="pack">${pict(p.ic, 0, 'sm')}<h3>${esc(p.k)}</h3><small>${esc(p.to)}</small><p>${esc(p.what)}</p><p class="gain">${esc(p.gain)}</p></div>`).join('')}</div>
-    </div>
-    <div class="welfare">
-      <div><small class="k">EMPLOYEE BENEFIT</small><h2>この会社にいれば、<br>生前も死後も心配いらない。</h2></div>
-      <p>入社時の健診と本人確認を同じ日に。在職中の入院、ペットの預け先と余生、死後事務まで。給与だけでなく「ここで働き続ける理由」になる福利厚生です。健診結果の共有は本人の同意が前提です。</p>
-    </div>
-  </section>
-
-${UB.biz}
-
-  <section class="lp" id="lp-fields">
-    <div class="eyebrow">240 SUPPORTS.</div>
-    <h1>人生のあらゆる場面に。</h1>
-    <p>入院・介護から、住まい、手続き、言葉、ペットまで。21分野・240項目の生活支援から、必要なものを選んで申し込めます。</p>
-    <div class="fgrid">${FIELDS.map((f) => `<button type="button" data-field="${esc(f)}">${fieldPict(f, 'md')}<span>${esc(f)}</span></button>`).join('')}</div>
-  </section>
-
-  <section class="lp" id="lp-found">
-    <div class="eyebrow">OUR FOUNDATION.</div>
-    <h1>生命と生活を支える。<br>それが、私たちの原点です。</h1>
-    <div class="three">
-      <div class="tile">${pict('01', 0, 'lg')}<h3>医療</h3><small>MEDICAL</small></div>
-      <div class="tile">${pict('02', 0, 'lg')}<h3>救急</h3><small>EMERGENCY</small></div>
-      <div class="tile">${pict('03', 0, 'lg')}<h3>介護</h3><small>CARE</small></div>
-    </div>
-    <div class="lp2">
-      <div><h2>安否を確認するだけで、<br>本当に十分でしょうか。</h2><p>大切なのは、異変が起きたときに何ができるか。</p></div>
-      <div>
-        <div class="route"><div>医療が必要なら<span>医療へ。</span></div><div>介護が必要なら<span>介護へ。</span></div><div>緊急性があれば<span>適切な救急対応へ。</span></div></div>
-        <p style="margin-top:14px">私たちは、確認するだけで終わらない支援体制を目指します。</p>
-      </div>
-    </div>
-    <aside>緊急時は119番へ。医療行為・救急搬送・介護は、資格・許可を有する機関や専門職がそれぞれの役割に応じて対応します。</aside>
-  </section>
-
-  <section class="lp band" id="lp-net">
-    <div class="eyebrow">PROFESSIONAL NETWORK.</div>
-    <div class="lp2">
-      <div>
-        <h1>一つの窓口。<br>それぞれの専門性。</h1>
-        <p>すべてを一つの組織で行うのではなく、必要な業務を適切な専門職へつなぎます。</p>
-        <div class="hub"><strong>GOTO<i>LIFE</i></strong><small>生活支援・総合連携窓口</small></div>
-        <div class="connector">↓</div>
-        <div class="network">医療　／　救急　／　看護　／　介護</div>
-      </div>
-      <div>
-        <div class="two">
-          <div class="tile specialist">${pict('09', 0, 'md')}<small>LAW</small><h3>弁護士</h3><p>法律相談・契約・権利擁護</p></div>
-          <div class="tile specialist">${pict('10', 0, 'md')}<small>LEGAL AFFAIRS</small><h3>司法書士</h3><p>相続・登記・成年後見</p></div>
-          <div class="tile specialist">${pict('11', 0, 'md')}<small>TAX &amp; ACCOUNTING</small><h3>税理士</h3><p>税務・財産・相続税</p></div>
-          <div class="tile specialist">${pict('12', 0, 'md')}<small>LABOR &amp; SOCIAL SECURITY</small><h3>社会保険労務士</h3><p>労務・年金・社会保険</p></div>
-        </div>
-        <h3>生前から死後まで。<br>必要なときに、必要な専門家へ。</h3>
-      </div>
-    </div>
-    <aside>連携先による個別対応。専門業務の受任・費用・提供条件は個別に確認します。</aside>
-  </section>
-
-  <section class="lp" id="lp-cert">
-    <div class="eyebrow">VERIFIED, NOT LABELLED.</div>
-    <div class="lp2">
-      <div>
-        <h1>証明するのは、<br>人の価値ではなく、事実。</h1>
-        <p>本人確認と、実際に引き受けた契約上の責任を明確に分けます。</p>
-        <div class="two">
-          <div class="tile"><h3>基本証明書 / ¥0</h3><p>本人確認と登録の事実。契約上の保証責任は付与しない。</p></div>
-          <div class="tile"><h3>保証証明書 / 最短5分目標</h3><p>契約成立後、保証先・期間・上限・業務範囲を明示。必要な保証金は入金確認後に発行。</p></div>
-        </div>
-      </div>
-      <div class="certificate">
-        <div class="certhead"><strong class="lplogo">Goto<i>Link</i></strong><small>SAMPLE / 民間発行</small></div>
-        <small class="k">VERIFIED MEMBERSHIP CERTIFICATE</small>
-        <h3>本人確認・登録証明書</h3>
-        <div class="certstatus">✓ 本人確認済み（見本）</div>
-        <dl><dt>氏名</dt><dd>山田 太郎（架空）</dd><dt>会員番号</dt><dd>SAMPLE-000001</dd><dt>本人確認方法</dt><dd>JPKI（想定）</dd><dt>会員登録</dt><dd>有効（見本）</dd><dt>債務保証・緊急対応</dt><dd>未契約</dd><dt>発行者</dt><dd>NPO法人 GO TO HAPPY LIFE</dd></dl>
-        <div class="certhead"><div class="qrplaceholder">QR<br>見本</div><small>QRを読み取ると、発行元・有効期限・失効状況を照会できます</small></div>
-      </div>
-    </div>
-    <aside>基本証明書は公的証明書ではなく、医療同意権や支払保証を付与しません。第三者への情報開示は本人同意等の適法な根拠と必要最小限の範囲に限定します。</aside>
-  </section>
-
-  <section class="lp band" id="lp-phil">
-    <div class="eyebrow">OUR PHILOSOPHY.</div>
-    <div class="lp2">
-      <div>
-        <h1>あなたの存在に、<br>保証人は必要ですか。</h1>
-        <p class="lines">家族がいない。<br>日本語が話せない。<br>身体に障害がある。<br>過去にさまざまな事情がある。</p>
-      </div>
-      <div class="rule" style="margin-top:0">
-        <p>それらは、必要な医療や介護を受けることができない理由になるのでしょうか。</p>
-        <p>人に問題があるのではなく、社会の仕組みが障壁を生み出していることもあります。</p>
-        <div class="statement">PEOPLE,<br>NOT LABELS.</div>
-        <p>人を保証するのではなく、必要な対応を保証する。</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="lp" id="lp-std">
-    <div class="eyebrow">BUILDING A NEW STANDARD.</div>
-    <h1>国の認定を待つのではなく、<br>社会で使える仕組みへ。</h1>
-    <p>病院・介護施設・企業で共通して使える国認定の身元保証証明書は、これまでの調査では確認できていません。公的個人認証と民間の保証契約は別のものです。</p>
-    <div class="flow">
-      <div class="hub"><strong>JPKI</strong><small>公的個人認証・デジタル庁API（導入予定）</small></div><div class="connector">→</div>
-      <div class="hub"><strong>Goto<i>Link</i></strong><small>本人確認・契約管理・民間証明書発行</small></div><div class="connector">→</div>
-      <div class="hub"><strong>病院・介護施設・企業</strong><small>QRで照会</small></div>
-    </div>
-    <h3 style="margin-top:28px">社会実装ロードマップ</h3>
-    <ol class="roadmap">
-      <li><span>01</span>公的個人認証APIの接続・検証</li><li><span>02</span>弁護士・司法書士による証明書と契約の監修</li><li><span>03</span>連携病院・介護施設との受入合意</li>
-      <li><span>04</span>QR照会・失効管理・アクセス制御</li><li><span>05</span>自治体との連携・実証事業</li><li><span>06</span>全国の医療・介護・企業への普及</li><li><span>07</span>証明書仕様公開・標準化の提案</li>
-    </ol>
-    <aside>本ページの内容は構想を含み、国の認定・受入合意・API接続を取得済みと示すものではありません。</aside>
-  </section>
-
-  <section class="lp keywords">
-    <div><b>QUESTION.</b><p>当たり前を問い直す。</p></div>
-    <div><b>REDEFINE.</b><p>身元保証を再定義する。</p></div>
-    <div><b>CONNECT.</b><p>医療・介護・専門性をつなぐ。</p></div>
-    <div><b>FAIR.</b><p>すべての人に、公平な選択肢を。</p></div>
-    <div><b>LIFE WITHOUT BARRIERS.</b><p>生きることに、障壁をつくらない。</p></div>
-  </section>
-
-  <section class="lp netwrap" id="lp-network">
-    <div class="eyebrow">NETWORK.</div>
-    <h1>練馬区のネットワーク</h1>
-    <p>病院・救急、在宅診療・訪問看護、介護、経営支援。練馬区の中で必要な専門家へつなぐネットワークが、GOTOLIFE の土台です。</p>
-    <div class="netgrid"><div class=""><small>HOSPITAL & EMERGENCY</small><b>病院・救急</b><span>地域の病院・救急と、入退院・搬送の情報でつながる</span></div><div class=""><small>HOME MEDICAL CARE</small><b>在宅診療・訪問看護</b><span>医療法人社団コンパス（みなし訪問看護）</span></div><div class=""><small>CARE</small><b>介護・施設</b><span>グループホーム・介護事業所の運営支援（さかえケアサービス）</span></div><div class="me"><small>GOTOLIFE</small><b>身元保証・終身サポート</b><span>NPO法人 GO TO HAPPY LIFE</span></div><div class="core"><strong>NERIMA</strong><em>練馬区のネットワーク</em></div><div class=""><small>MANAGEMENT & DX</small><b>経営支援・DX</b><span>株式会社GMS／ｍやるゼ！</span></div><div class=""><small>PROFESSIONALS</small><b>士業・後見</b><span>弁護士・司法書士・税理士・社会保険労務士</span></div><div class=""><small>LIFE & TOWN</small><b>生活・地域</b><span>住まい・ペット・雇用・地域の企業</span></div><div class=""><small>PUBLIC</small><b>行政・地域包括</b><span>制度の情報と、相談窓口との連携</span></div></div>
-  </section>
-
-  <section class="lp lpend">
-    <h1>あなたの人生に、<br>新しい選択肢を。</h1>
-    <button class="btn cta" data-go="join" style="max-width:340px;width:100%">無料ではじめる <span>↗</span></button>
-    <p class="small muted" style="margin-top:22px">特定非営利活動法人 GO TO HAPPY LIFE／お問い合わせ info@115en.com／<a href="terms.html">利用規約</a>・<a href="privacy.html">プライバシーポリシー</a></p>
-  </section>`;
-  U.bindCardSwatch($('#heroSw'), $('#heroCard'));
-  bindJumps(mode);
-  bindPick($('#heroScene'), SCENES, sceneD);
-  bindPick($('#peopleBox'), PEOPLE, personD);
-  view.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth' })));
-  view.querySelectorAll('[data-field]').forEach((b) => (b.onclick = () => (b.dataset.field === 'ペット' ? (location.href = 'pet.html') : openField(b.dataset.field))));
-  view.querySelectorAll('.segs button').forEach((b) => (b.onclick = () => renderAuth(b.dataset.m)));
+  ${V.foot()}
+  </div>`;
+  view.querySelectorAll('.segs button').forEach((b) => (b.onclick = () => { history.replaceState(null, '', '#/join?m=' + b.dataset.m); renderAuth(b.dataset.m); }));
   if (mode === 'register') bindRegisterExtras();
   bindSubmit($('#f'), async (o) => {
     const path = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
@@ -545,6 +455,7 @@ async function renderHome() {
     <a class="tile t-c teal" href="#/support"><span class="k">02 Support</span><h3>生活支援</h3><span class="small muted">21分野・240項目から探す</span><span class="go">${icon('arrow')}</span><span class="badge">${pict('21', 3, 'lg')}</span></a>
     <a class="tile t-c plum" href="#/pets"><span class="k">03 Pets</span><h3>マイペット</h3><span class="small muted">${c.pets}件登録</span><span class="go">${icon('arrow')}</span><span class="badge">${pict('24', 0, 'lg')}</span></a>
     <a class="tile t-c gold" href="#/wishes"><span class="k">04 Wishes</span><h3>生前・死後の希望</h3><span class="small muted">無料で記録</span><span class="go">${icon('arrow')}</span><span class="badge">${pict('16', 2, 'lg')}</span></a>
+    <a class="tile t-c gold" href="#/docs"><span class="k">DOC</span><h3>書類</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('14', 0, 'lg')}</span></a>
     <a class="tile t-c paper" href="#/contracts"><span class="k">05 Contracts</span><h3>契約の管理</h3><span class="small muted">他社の契約もまとめて</span><span class="go">${icon('arrow')}</span><span class="badge">${pict('14', 1, 'lg')}</span></a>
     <a class="tile t-c rose" href="#/donate"><span class="k">06 Support us</span><h3>活動を支援</h3><span class="small muted">任意の寄付</span><span class="go">${icon('arrow')}</span><span class="badge">${pict('17', 0, 'lg')}</span></a>
     <a class="tile t-c coral" href="#/cert"><span class="k">01 Certificate</span><h3>デジタル証明書</h3><span class="small muted">QRで提示</span><span class="go">${icon('arrow')}</span><span class="badge">${pict('08', 1, 'lg')}</span></a>
@@ -824,6 +735,26 @@ async function renderContracts() {
   view.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => { if (!confirm('削除しますか。')) return; await api(`/api/contracts/${b.dataset.del}`, { method: 'DELETE' }); renderContracts(); }));
 }
 
+// ---------------- 書類（自動作成） ----------------
+async function renderDocs() {
+  const G = window.GDOCS, k = location.hash.replace(/^#\/?/, '').split(/[?]/)[0].split('/')[1];
+  const doc = G.DOCS.find((x) => x.k === k);
+  if (!doc) {
+    view.innerHTML = `${head('Documents', '書類', '登録している情報を差し込んで、契約書・証明書などを作成します。下線の空欄は画面で書き込めます。印刷・PDF保存して使ってください。')}
+    <div class="doclist">${G.DOCS.map((x, i) => `<a href="#/docs/${x.k}"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(x.t)}</b><small>${esc(x.who)}</small><span class="d">${esc(x.note)}</span></a>`).join('')}</div>
+    <p class="small muted" style="margin-top:18px">書式は案です。弁護士・司法書士の確認を経て正式版にします。住所・緊急連絡先は「アカウント」で登録すると差し込まれます。</p>`;
+    return;
+  }
+  const [mine, w, p, c] = await Promise.all([
+    api('/api/me'), api('/api/wishes').catch(() => ({})), api('/api/pets').catch(() => ({})), api('/api/certificates').catch(() => ({ certificates: [] })),
+  ]);
+  me = mine.member;
+  const cert = (c.certificates || []).find((x) => !x.revoked_at && Date.parse(x.expires_at) > Date.now());
+  view.innerHTML = `<div class="doctool"><a class="btn ghost" href="#/docs">← 書類の一覧</a><span class="small muted">下線の空欄は書き込めます（保存はされません）</span><button class="btn coral" id="print">印刷・PDF保存</button></div>
+  <article class="paper">${doc.html(me, { wishes: w.wishes, pets: p.pets, cert })}${G.draftNote}</article>`;
+  $('#print').onclick = () => window.print();
+}
+
 // ---------------- 寄付 ----------------
 async function renderDonate() {
   const done = location.hash.includes('done=1');
@@ -899,6 +830,7 @@ function renderMenu() {
     <a class="tile t-c paper" href="#/id"><span class="k">ID</span><h3>マイID</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('08', 0, 'lg')}</span></a>
     <a class="tile t-c gold" href="#/demo"><span class="k">DEMO</span><h3>デモ</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('06', 0, 'lg')}</span></a>
     <a class="tile t-c plum" href="#/pets"><span class="k">03</span><h3>マイペット</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('24', 0, 'lg')}</span></a>
+    <a class="tile t-c gold" href="#/docs"><span class="k">DOC</span><h3>書類</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('14', 0, 'lg')}</span></a>
     <a class="tile t-c paper" href="#/contracts"><span class="k">05</span><h3>契約の管理</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('14', 1, 'lg')}</span></a>
     <a class="tile t-c rose" href="#/donate"><span class="k">06</span><h3>活動を支援</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('17', 0, 'lg')}</span></a>
     <a class="tile t-c gold" href="#/account"><span class="k">07</span><h3>アカウント</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('12', 3, 'lg')}</span></a>
@@ -913,7 +845,7 @@ function bindJumps() {
     const target = b.dataset.jump, m = b.dataset.mode;
     if (token && target === 'join') { location.hash = '#/'; return; }
     if ((location.hash || '#/') === '#/' || location.hash === '') {
-      if (m === 'login') renderAuth('login');
+      if (m === 'login') { location.hash = '#/join?m=login'; return; }
       const el = document.getElementById(target); if (el) el.scrollIntoView({ behavior: 'smooth' });
     } else { store.set('gthl-jump', JSON.stringify([target, m || ''])); location.hash = '#/'; }
   }));
@@ -954,7 +886,7 @@ async function renderMyId() {
 }
 
 // ---------------- ルーター ----------------
-const ROUTES = { id: renderMyId, home: renderHome, cert: renderCert, support: renderSupport, pets: renderPets, wishes: renderWishes, contracts: renderContracts, donate: renderDonate, account: renderAccount, menu: renderMenu };
+const ROUTES = { docs: renderDocs, id: renderMyId, home: renderHome, cert: renderCert, support: renderSupport, pets: renderPets, wishes: renderWishes, contracts: renderContracts, donate: renderDonate, account: renderAccount, menu: renderMenu };
 
 async function render() {
   const key = (location.hash.replace(/^#\/?/, '').split(/[?/]/)[0]) || 'home';
@@ -964,7 +896,8 @@ async function render() {
     nav.forEach((n) => n.classList.add('hidden'));
     $('.app').style.display = 'block';
     if (PUBLIC[key]) { document.body.classList.add('guest'); renderPublic(key); window.scrollTo(0, 0); return; }
-    renderAuth(); afterJump(); return;
+    if (key === 'join') { renderAuth(); window.scrollTo(0, 0); return; }
+    renderLanding(); afterJump(); return;
   }
   document.body.classList.remove('guest');
   $('.app').style.display = '';
