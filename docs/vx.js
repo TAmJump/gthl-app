@@ -1,7 +1,7 @@
 /* VOICE型ページの共通部品（ヘッダー・LINE・フッター）。GOTOLIFE／GotoLink ID／GotoLink Animal で共用 */
 (function () {
   // GOTOLIFE 公式LINE（作成後にURLとIDを入れる。空のあいだは「準備中」表示）
-  var LINE = { url: 'https://line.me/R/ti/p/@012kyvvs', id: '@012kyvvs', qr: (location.pathname.indexOf('/docs/') >= 0 ? '' : '/') + 'img/line-qr.png' };
+  var LINE = { url: 'https://lin.ee/68XXlmZ', id: '@012kyvvs', qr: (location.pathname.indexOf('/docs/') >= 0 ? '' : '/') + 'img/line-qr.png' };
   var BASE = location.pathname.indexOf('/docs/') >= 0 ? location.pathname.replace(/\/docs\/.*$/, '/docs/') : '/';
   var BRANDS = {
     life: 'GOTO<b>LIFE.</b><small>身元保証・終身サポート・後見</small>',
