@@ -226,6 +226,7 @@ const MI = {
   cert: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/><circle cx="16" cy="16" r="2"/></svg>',
   doc: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></svg>',
   pet: '<svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 3-4 2-2 1-4 0-4-2z"/></svg>',
+  svc: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 16s-3.5-2.2-3.5-4.4A1.9 1.9 0 0 1 12 10.5a1.9 1.9 0 0 1 3.5 1.1C15.5 13.8 12 16 12 16z"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   id: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h4"/></svg>'
 };
@@ -242,7 +243,7 @@ const FEES = [
 ];
 function renderLanding() {
   document.body.classList.add('guest');
-  const V = window.VX, go = (h) => (token ? h : '#/join');
+  const V = window.VX, go = (h) => (token ? h : '#/join?next=' + h.slice(2));
   view.innerHTML = `<div class="vx">
   ${V.head('life')}
   <section class="vhero" id="top">
@@ -323,12 +324,12 @@ function renderLanding() {
     <div class="vin">
       <div class="vhead"><h2>MENU<small>メニュー</small></h2><p>LINEのメニューと同じ6つの入口。</p></div>
       <div class="menu">
+        <a href="#/services">${MI.svc}<b>SERVICES</b><span>サービス案内</span><em>OPEN &rarr;</em></a>
         <a href="${token ? '#/account' : '#/join'}">${MI.reg}<b>REGISTER</b><span>登録・ログイン</span><em>OPEN &rarr;</em></a>
         <a href="${go('#/support')}">${MI.talk}<b>CONSULT</b><span>相談・申込</span><em>OPEN &rarr;</em></a>
-        <a href="${go('#/cert')}">${MI.cert}<b>CERTIFICATE</b><span>身元保証の証明書</span><em>OPEN &rarr;</em></a>
+        <a href="${go('#/cert')}">${MI.cert}<b>CERTIFICATE</b><span>証明書発行</span><em>OPEN &rarr;</em></a>
         <a href="${go('#/docs')}">${MI.doc}<b>DOCUMENTS</b><span>契約書・書類</span><em>OPEN &rarr;</em></a>
-        <a href="pet.html">${MI.pet}<b>ANIMAL</b><span>ペット</span><em>GotoLink ANIMAL &rarr;</em></a>
-        <a href="mailto:info@115en.com?subject=${encodeURIComponent('GOTOLIFE お問い合わせ')}">${MI.mail}<b>CONTACT</b><span>お問い合わせ</span><em>MAIL &rarr;</em></a>
+        <a href="#/contact">${MI.mail}<b>CONTACT</b><span>お問い合わせ</span><em>OPEN &rarr;</em></a>
       </div>
     </div>
   </section>
@@ -344,6 +345,18 @@ function renderLanding() {
         <div><b>寄付・遺贈を条件にしません</b><p>契約の条件として、寄付や遺贈をお願いすることはありません。</p></div>
         <div class="warn"><b>緊急の相談窓口ではありません</b><p>急な病気やけが、事件・事故は 119番・110番へ。医療行為・法律上の代理は、医師・弁護士などの専門職が行います。</p></div>
       </div>
+    </div>
+  </section>
+
+  <section class="vsec band" id="contact">
+    <div class="vin">
+      <div class="vhead"><h2>CONTACT<small>お問い合わせ</small></h2><p>本人・ご家族、病院・施設・家主・会社の方、提携をご検討の方も。返信は受付時間内に順番に行います。</p></div>
+      <div class="conds" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <a href="${V.LINE.url}" target="_blank" rel="noopener" style="text-decoration:none;background:#fff;border:2px solid var(--ink);padding:24px 20px;box-shadow:8px 8px 0 var(--ink);display:block"><small style="display:block;font-family:var(--en);font-weight:900;font-size:12px;letter-spacing:.18em;opacity:.6">LINE</small><b style="display:block;font-weight:900;font-size:22px;margin-top:8px">${V.LINE.id}</b><span style="display:block;font-size:13px;color:var(--muted);margin-top:8px">友だち追加して、トークで送るだけ</span></a>
+        <a href="mailto:info@115en.com?subject=${encodeURIComponent('GOTOLIFE お問い合わせ')}" style="text-decoration:none;background:#fff;border:2px solid var(--ink);padding:24px 20px;box-shadow:8px 8px 0 var(--ink);display:block"><small style="display:block;font-family:var(--en);font-weight:900;font-size:12px;letter-spacing:.18em;opacity:.6">MAIL</small><b style="display:block;font-weight:900;font-size:22px;margin-top:8px">info@115en.com</b><span style="display:block;font-size:13px;color:var(--muted);margin-top:8px">件名に「GOTOLIFE」とお書きください</span></a>
+        <div><small>VISIT</small><b>来訪窓口なし</b><span>面談はご自宅・病院・施設へのご訪問か、オンラインで。</span></div>
+      </div>
+      <p class="fnote" style="color:var(--ink)">急な病気やけが、事件・事故は 119番・110番へ。</p>
     </div>
   </section>
 
@@ -405,7 +418,7 @@ function renderAuth(mode) {
   </section>
   ${V.foot()}
   </div>`;
-  view.querySelectorAll('.segs button').forEach((b) => (b.onclick = () => { history.replaceState(null, '', '#/join?m=' + b.dataset.m); renderAuth(b.dataset.m); }));
+  view.querySelectorAll('.segs button').forEach((b) => (b.onclick = () => { { const nx = new URLSearchParams(location.hash.split('?')[1] || '').get('next'); history.replaceState(null, '', '#/join?m=' + b.dataset.m + (nx ? '&next=' + nx : '')); } renderAuth(b.dataset.m); }));
   if (mode === 'register') bindRegisterExtras();
   bindSubmit($('#f'), async (o) => {
     const path = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
@@ -413,7 +426,8 @@ function renderAuth(mode) {
     const r = await api(path, { method: 'POST', body: o });
     token = r.token; store.set('gthl-token', token);
     me = r.member;
-    location.hash = '#/';
+    const nx = new URLSearchParams(location.hash.split('?')[1] || '').get('next');
+    location.hash = nx && /^[a-z]+$/.test(nx) ? '#/' + nx : '#/';
     render();
   });
 }
@@ -892,12 +906,16 @@ async function render() {
   const key = (location.hash.replace(/^#\/?/, '').split(/[?/]/)[0]) || 'home';
   currentKey = key;
   const nav = [$('#rail'), $('#tabbar')];
-  if (!token) {
+  const SECT = { services: 'services', contact: 'contact' };
+  if (!token || SECT[key]) {
     nav.forEach((n) => n.classList.add('hidden'));
     $('.app').style.display = 'block';
-    if (PUBLIC[key]) { document.body.classList.add('guest'); renderPublic(key); window.scrollTo(0, 0); return; }
-    if (key === 'join') { renderAuth(); window.scrollTo(0, 0); return; }
-    renderLanding(); afterJump(); return;
+    if (!token && PUBLIC[key]) { document.body.classList.add('guest'); renderPublic(key); window.scrollTo(0, 0); return; }
+    if (!token && key === 'join') { renderAuth(); window.scrollTo(0, 0); return; }
+    if (!token && ROUTES[key] && key !== 'home') { location.replace('#/join?m=login&next=' + key); return; }
+    renderLanding();
+    if (SECT[key]) { const el = document.getElementById(SECT[key]); if (el) setTimeout(() => el.scrollIntoView(), 30); return; }
+    afterJump(); return;
   }
   document.body.classList.remove('guest');
   $('.app').style.display = '';
