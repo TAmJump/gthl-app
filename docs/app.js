@@ -1,6 +1,7 @@
 (() => {
 'use strict';
-const API = window.GTHL_API;
+let API = window.GTHL_API;
+let LINE_LOGIN = false;   // LINEログインが使えるか（API の /api/status で判定）
 const CONSENT = window.GTHL_CONSENT;
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -24,12 +25,23 @@ function toast(msg) {
   setTimeout(() => t.remove(), 2600);
 }
 
+// token が 'cookie' のときは、LINEログインのセッションCookie（HttpOnly）で認証する。値は画面に置かない
 async function api(path, opt = {}) {
-  const res = await fetch(API + path, {
+  const init = {
     method: opt.method || 'GET',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    // Cookie は独自ドメインのAPIにだけ送る（従来の接続先は Cookie を使わない）
+    credentials: API === window.GTHL_API ? 'include' : 'same-origin',
+    headers: { 'Content-Type': 'application/json', ...(token && token !== 'cookie' ? { Authorization: 'Bearer ' + token } : {}) },
     body: opt.body ? JSON.stringify(opt.body) : undefined,
-  });
+  };
+  let res;
+  try { res = await fetch(API + path, init); }
+  catch (e) {
+    // 独自ドメインがまだ使えないときは、従来の接続先へ切り替える（LINEログインは使えない）
+    if (!window.GTHL_API_FALLBACK || API === window.GTHL_API_FALLBACK) throw e;
+    API = window.GTHL_API_FALLBACK; LINE_LOGIN = false;
+    res = await fetch(API + path, { ...init, credentials: 'same-origin' });
+  }
   let data = {};
   try { data = await res.json(); } catch {}
   if (res.status === 401 && token && !opt.noLogout) { signOut(true); throw new Error(data.error || 'ログインしてください'); }
@@ -38,7 +50,7 @@ async function api(path, opt = {}) {
 }
 
 function signOut(silent) {
-  if (token && !silent) api('/api/auth/logout', { method: 'POST', noLogout: true }).catch(() => {});
+  if (token && (!silent || token === 'cookie')) api('/api/auth/logout', { method: 'POST', noLogout: true }).catch(() => {});
   token = null; me = null;
   store.del('gthl-token'); store.del('gthl-cert');
   location.hash = '#/';
@@ -365,8 +377,60 @@ function renderLanding() {
   </div>`;
 }
 
+const LINE_ERR = {
+  cancel: 'LINEでのログインを中止しました。もう一度お試しいただくか、メールアドレスで登録・ログインしてください。',
+  expired: 'ログインの有効期限が切れました。もう一度LINEでログインしてください。',
+  failed: 'LINEでのログインを確認できませんでした。時間をおいて、もう一度お試しください。',
+  conflict: 'このLINEアカウントは、別の会員と連携済みです。',
+};
+function lineStartUrl() {
+  const q = new URLSearchParams(location.hash.split('?')[1] || '');
+  const nx = q.get('next');
+  return API + '/auth/line/start?' + new URLSearchParams({ r: nx && /^[a-z]+$/.test(nx) ? nx : 'home', lang: (navigator.language || 'ja').startsWith('ja') ? 'ja' : (navigator.language || '') });
+}
+async function renderLineRegister(q) {
+  let pend = null;
+  try { pend = await api('/api/auth/line/pending', { noLogout: true }); } catch {}
+  const V = window.VX;
+  if (!pend || !pend.pending) { history.replaceState(null, '', '#/join?le=expired'); return renderAuth(); }
+  view.innerHTML = `<div class="vx">${V.head('life')}
+  <section class="vsec band" style="padding-block:clamp(40px,6vw,80px)"><div class="vin joinwrap">
+    <div>
+      <p class="eye">LINE — REGISTER</p>
+      <div class="vhead" style="margin-bottom:24px"><h2>JOIN<small>LINEで登録</small></h2></div>
+      <p class="vlead" style="font-size:clamp(20px,2.6vw,28px)">LINEの確認ができました。<br><em>あと少し</em>で登録できます。</p>
+      <ul style="margin:20px 0 0;padding-left:1.2em;font-weight:700">
+        <li>パスワードは不要です。次からは「LINEでログイン」だけで入れます</li>
+        <li>LINEでのログインは、本人確認ではありません。本人確認は登録後に行います</li>
+        <li>すでにメールアドレスで登録している方は、メールでログインしてから「アカウント」でLINEと連携してください</li>
+      </ul>
+    </div>
+    <div class="vcard">
+      <form id="lf" class="stack">
+        <label class="f">氏名<input type="text" name="name" required value="${esc(pend.display_name || '')}"></label>
+        <label class="f">ふりがな<input type="text" name="name_kana"></label>
+        <div class="grid2"><label class="f">生年月日<input type="date" name="birthdate"></label><label class="f">電話番号<input type="tel" name="phone"></label></div>
+        <label class="f">メールアドレス（任意）<input type="email" name="email" autocomplete="email"></label>
+        <label class="ck"><input type="checkbox" id="agree" name="agree" disabled required> <span id="agreelbl"><button type="button" class="linkish" id="readterms">利用規約・プライバシーポリシーを読む</button>（読むと同意できます）</span></label>
+        <button class="btn cta" type="submit">LINEで登録する <span>→</span></button>
+      </form>
+    </div>
+  </div></section>${V.foot()}</div>`;
+  $('#readterms').onclick = openTerms;
+  bindSubmit($('#lf'), async (o) => {
+    if (!o.agree) throw new Error('利用規約・プライバシーポリシーへの同意が必要です');
+    o.consent = CONSENT;
+    const r = await api('/api/auth/line/register', { method: 'POST', body: o });
+    token = 'cookie'; me = r.member;
+    location.hash = r.next && r.next !== 'home' ? '#/' + r.next : '#/';
+    render();
+  });
+}
+
 function renderAuth(mode) {
-  if (!mode) mode = new URLSearchParams(location.hash.split('?')[1] || '').get('m') || 'register';
+  const hq = new URLSearchParams(location.hash.split('?')[1] || '');
+  if (hq.get('line') === 'new') return renderLineRegister(hq);
+  if (!mode) mode = hq.get('m') || 'register';
   document.body.classList.add('guest');
   const V = window.VX;
   view.innerHTML = `<div class="vx">
@@ -385,6 +449,8 @@ function renderAuth(mode) {
         <p style="margin-top:24px"><a class="login-btn" href="#/">&larr; GOTOLIFE トップ</a></p>
       </div>
       <div class="vcard">
+      ${hq.get('le') && LINE_ERR[hq.get('le')] ? `<p role="alert" style="margin:0 0 14px;font-weight:700;color:#b94d38;border:2px solid #b94d38;border-radius:10px;padding:10px 12px;background:#fff">${LINE_ERR[hq.get('le')]}</p>` : ''}
+      ${LINE_LOGIN ? `<a class="btn lineb" href="${esc(lineStartUrl())}">LINEでログイン・登録</a><p class="small muted" style="margin:6px 0 16px">LINEのアカウントで入れます。友だち追加は任意です。</p><div class="orline"><span>またはメールアドレスで</span></div>` : ''}
       <div class="segs"><button type="button" data-m="register" class="${mode === 'register' ? 'on' : ''}">無料登録</button><button type="button" data-m="login" class="${mode === 'login' ? 'on' : ''}">ログイン</button></div>
       ${mode === 'register' ? `
       <form id="f" class="stack">
@@ -826,12 +892,31 @@ async function renderAccount() {
       <button class="btn coral" type="submit">保存</button>
     </form>
     <div class="stack">
+      ${LINE_LOGIN || m.line_linked ? `<div class="card stack" id="linecard"><h3>LINE連携</h3>
+        ${m.line_linked
+          ? `<p class="small" style="margin:0">連携済み${m.line_linked_at ? '（' + esc(String(m.line_linked_at).slice(0, 10)) + '）' : ''}。LINEでログインできます。</p>${m.has_password ? '<button class="btn ghost" id="lunlink">連携を解除する</button>' : '<p class="small muted" style="margin:0">LINEだけでログインしているため、解除はできません。</p>'}`
+          : `<p class="small muted" style="margin:0">連携すると、次からLINEでログインできます。LINEでのログインは本人確認ではありません。</p>
+             ${m.has_password ? '<label class="f">確認のためパスワード<input type="password" id="lpw" autocomplete="current-password"></label>' : ''}
+             <label class="ck"><input type="checkbox" id="lagree"> LINEアカウントとこの会員を連携することに同意する</label>
+             <button class="btn coral" id="llink">LINEと連携する</button>`}
+      </div>` : ''}
       <div class="card stack"><h3>ログアウト</h3><button class="btn ghost" id="out">ログアウト</button></div>
       <div class="card stack"><h3>退会</h3><p class="small muted" style="margin:0">退会すると証明書は失効します。有料の契約がある場合は、契約ごとの解約・精算の手続きが別途必要です。</p><button class="btn ghost" id="wd">退会する</button></div>
     </div>
   </div>`;
   bindSubmit($('#af'), async (o) => { await api('/api/me', { method: 'PUT', body: o }); toast('保存済み'); });
   $('#out').onclick = () => signOut();
+  if (/[?&]line=linked/.test(location.hash)) toast('LINEと連携しました');
+  if ($('#llink')) $('#llink').onclick = async () => {
+    try {
+      const r = await api('/api/auth/line/link-start', { method: 'POST', body: { agree: $('#lagree').checked, password: $('#lpw') ? $('#lpw').value : '', lang: m.lang || 'ja' } });
+      location.href = r.url;
+    } catch (e) { toast(e.message); }
+  };
+  if ($('#lunlink')) $('#lunlink').onclick = async () => {
+    if (!confirm('LINEとの連携を解除しますか。解除後はメールアドレスとパスワードでログインします。')) return;
+    try { await api('/api/me/line', { method: 'DELETE' }); toast('連携を解除しました'); renderAccount(); } catch (e) { toast(e.message); }
+  };
   $('#wd').onclick = async () => {
     if (!confirm('退会しますか。証明書は失効し、ログインできなくなります。')) return;
     try { await api('/api/me/withdraw', { method: 'POST' }); signOut(true); toast('退会の手続き完了'); } catch (e) { toast(e.message); }
@@ -932,5 +1017,11 @@ async function render() {
 
 window.addEventListener('hashchange', render);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-render();
+(async () => {
+  try { const st = await api('/api/status', { noLogout: true }); LINE_LOGIN = !!st.line_login && API === window.GTHL_API; } catch {}
+  if (!token && LINE_LOGIN) {
+    try { const r = await api('/api/me', { noLogout: true }); if (r && r.member) { token = 'cookie'; me = r.member; } } catch {}
+  }
+  render();
+})();
 })();

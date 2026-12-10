@@ -28,9 +28,10 @@ class HttpError extends Error {
 function corsHeaders(env, req) {
   const origin = req.headers.get('Origin') || '';
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const ok = allowed.includes(origin) || allowed.includes('*');
+  const ok = allowed.includes(origin);
   return {
     'Access-Control-Allow-Origin': ok ? origin : (allowed[0] || ''),
+    ...(ok ? { 'Access-Control-Allow-Credentials': 'true' } : {}),
     'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type,Authorization',
     'Access-Control-Max-Age': '86400',
@@ -112,10 +113,31 @@ async function createSession(env, memberId) {
   return token;
 }
 
+// セッションCookie（LINEログイン用）。HttpOnly・Secure・SameSite=Lax。画面のJavaScriptからは読めない
+const COOKIE = '__Host-gl';
+const PEND_COOKIE = '__Host-gl-pend';
+const cookieOf = (name, v, ageSec) => `${name}=${v}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${ageSec}`;
+function readCookie(req, name) {
+  for (const part of (req.headers.get('Cookie') || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+  }
+  return '';
+}
+function originAllowed(env, req) {
+  const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return allowed.includes(req.headers.get('Origin') || '');
+}
+
 async function auth(env, req, roles = null) {
   const h = req.headers.get('Authorization') || '';
-  const token = h.startsWith('Bearer ') ? h.slice(7) : '';
-  if (!token) throw new HttpError(401, 'ログインしてください');
+  let token = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!token) {
+    token = readCookie(req, COOKIE);
+    // Cookie での更新操作は、許可したサイトからの送信だけ受け付ける（CSRF対策）
+    if (token && req.method !== 'GET' && !originAllowed(env, req)) throw new HttpError(403, 'この操作は許可されていません');
+  }
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(token)) throw new HttpError(401, 'ログインしてください');
   const row = await env.DB.prepare(
     `SELECT m.* , s.expires_at FROM sessions s JOIN members m ON m.id = s.member_id WHERE s.token_hash = ?`
   ).bind(await sha256(token)).first();
@@ -125,7 +147,7 @@ async function auth(env, req, roles = null) {
 }
 
 const publicMember = (m) => ({
-  id: m.id, email: m.email, role: m.role, name: m.name, name_kana: m.name_kana, birthdate: m.birthdate,
+  id: m.id, email: String(m.email || '').startsWith('line:') ? '' : m.email, role: m.role, name: m.name, name_kana: m.name_kana, birthdate: m.birthdate,
   phone: m.phone, lang: m.lang, identity_status: m.identity_status, identity_method: m.identity_method,
   identity_at: m.identity_at, created_at: m.created_at,
 });
@@ -176,9 +198,10 @@ route('POST', '/api/auth/login', async (env, req) => {
 });
 
 route('POST', '/api/auth/logout', async (env, req) => {
-  const token = (req.headers.get('Authorization') || '').slice(7);
+  const h = req.headers.get('Authorization') || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7) : readCookie(req, COOKIE);
   if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
-  return json({ ok: true });
+  return json({ ok: true }, 200, { 'Set-Cookie': cookieOf(COOKIE, '', 0) });
 });
 
 route('GET', '/api/me', async (env, req) => {
@@ -188,8 +211,10 @@ route('GET', '/api/me', async (env, req) => {
             (SELECT COUNT(*) FROM requests WHERE member_id = ?1 AND status NOT IN ('done','cancelled')) AS open_requests,
             (SELECT COUNT(*) FROM pets WHERE member_id = ?1) AS pets`
   ).bind(m.id).first();
+  const line = await env.DB.prepare('SELECT linked_at FROM line_identities WHERE member_id = ?').bind(m.id).first().catch(() => null);
   return json({
-    member: { ...publicMember(m), address: await open(env, m.address_enc), emergency: await open(env, m.emergency_enc) },
+    member: { ...publicMember(m), address: await open(env, m.address_enc), emergency: await open(env, m.emergency_enc),
+      line_linked: !!line, line_linked_at: line ? line.linked_at : null, has_password: !!m.pass_hash },
     counts,
   });
 });
@@ -210,6 +235,7 @@ route('POST', '/api/me/withdraw', async (env, req) => {
   await env.DB.prepare(`UPDATE members SET status='withdrawn', updated_at=? WHERE id=?`).bind(now(), m.id).run();
   await env.DB.prepare(`UPDATE certificates SET revoked_at=? WHERE member_id=? AND revoked_at IS NULL`).bind(now(), m.id).run();
   await env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(m.id).run();
+  await env.DB.prepare('DELETE FROM line_identities WHERE member_id = ?').bind(m.id).run();
   await audit(env, m.id, 'member.withdraw', m.id);
   return json({ ok: true });
 });
@@ -577,6 +603,176 @@ route('POST', '/api/staff/role', async (env, req) => {
 });
 
 // ---------- エントリ ----------
+// ---------- LINEログイン（LINE Login v2.1 / PKCE） ----------
+// LINEログインは LINE アカウントの認証であり、法的な本人確認・身元保証・後見の権限ではない。
+// 必要な値：vars LINE_LOGIN_CHANNEL_ID・CALLBACK_URL ／ secrets LINE_LOGIN_CHANNEL_SECRET・SUB_PEPPER
+const STATE_SEC = 600;          // ログイン開始〜戻りの猶予（10分）
+const PEND_SEC = 1800;          // LINE認証後〜会員登録完了の猶予（30分）
+const RETURN_ROUTES = ['home', 'support', 'cert', 'docs', 'account', 'contracts', 'pets', 'wishes', 'id', 'donate'];
+const UI_LOCALES = { ja: 'ja', en: 'en', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', ko: 'ko', vi: 'vi', id: 'id', th: 'th' };
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const appUrl = (env) => (env.APP_URL || 'https://life.115en.com').replace(/\/$/, '');
+const callbackUrl = (env, url) => env.CALLBACK_URL || (url.origin + '/auth/line/callback');
+async function subHash(env, sub) {
+  if (!env.SUB_PEPPER) throw new HttpError(500, 'SUB_PEPPER が未設定です');
+  const k = await crypto.subtle.importKey('raw', enc.encode(env.SUB_PEPPER), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', k, enc.encode('line:' + sub)));
+}
+function backToApp(env, code, ret) {
+  const q = new URLSearchParams({ le: code });
+  if (ret && ret !== 'home') q.set('next', ret);
+  return new Response(null, { status: 302, headers: { Location: appUrl(env) + '/#/join?' + q.toString(), 'Cache-Control': 'no-store' } });
+}
+async function newState(env, { mode, member_id = null, ret, lang }) {
+  if (!env.LINE_LOGIN_CHANNEL_ID) throw new HttpError(503, 'LINEログインは準備中です');
+  const state = randToken(24), nonce = randToken(24), verifier = randToken(48);
+  const challenge = b64u(await crypto.subtle.digest('SHA-256', enc.encode(verifier)));
+  await env.DB.prepare('DELETE FROM auth_states WHERE created_at < ?').bind(new Date(Date.now() - STATE_SEC * 1000).toISOString()).run();
+  await env.DB.prepare('INSERT INTO auth_states(state_hash,nonce,verifier,mode,member_id,return_to,created_at) VALUES (?,?,?,?,?,?,?)')
+    .bind(await sha256(state), nonce, verifier, mode, member_id, ret, now()).run();
+  return { state, nonce, challenge, lang };
+}
+function authorizeUrl(env, url, st) {
+  const q = new URLSearchParams({
+    response_type: 'code', client_id: env.LINE_LOGIN_CHANNEL_ID, redirect_uri: callbackUrl(env, url), state: st.state,
+    scope: 'openid profile', nonce: st.nonce, code_challenge: st.challenge, code_challenge_method: 'S256', bot_prompt: 'normal',
+  });
+  if (UI_LOCALES[st.lang]) q.set('ui_locales', UI_LOCALES[st.lang]);
+  return 'https://access.line.me/oauth2/v2.1/authorize?' + q.toString();
+}
+
+route('GET', '/auth/line/start', async (env, req) => {
+  const url = new URL(req.url);
+  await rateLimit(env, 'lstart:' + (req.headers.get('CF-Connecting-IP') || 'x'), 30, 10);
+  const r = url.searchParams.get('r');
+  const ret = RETURN_ROUTES.includes(r) ? r : 'home';
+  const st = await newState(env, { mode: 'login', ret, lang: url.searchParams.get('lang') || '' });
+  return new Response(null, { status: 302, headers: { Location: authorizeUrl(env, url, st), 'Cache-Control': 'no-store' } });
+});
+
+// 既存会員への紐付け：ログイン中に、パスワードで再確認して明示同意したときだけ
+route('POST', '/api/auth/line/link-start', async (env, req) => {
+  const m = await auth(env, req);
+  const b = await body(req);
+  if (b.agree !== true) throw new HttpError(400, 'LINEとの連携への同意が必要です');
+  if (m.pass_hash) {
+    await rateLimit(env, 'relogin:' + m.id);
+    const { hash } = await hashPassword(String(b.password || ''), m.pass_salt);
+    if (!safeEqual(hash, m.pass_hash)) throw new HttpError(401, 'パスワードが違います');
+  }
+  const linked = await env.DB.prepare('SELECT 1 FROM line_identities WHERE member_id = ?').bind(m.id).first();
+  if (linked) throw new HttpError(409, 'すでにLINEと連携しています');
+  const url = new URL(req.url);
+  const st = await newState(env, { mode: 'link', member_id: m.id, ret: 'account', lang: str(b.lang, 5) });
+  return json({ url: authorizeUrl(env, url, st) });
+});
+
+route('GET', '/auth/line/callback', async (env, req) => {
+  const url = new URL(req.url);
+  const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
+  const sh = state ? await sha256(state) : '';
+  const st = sh ? await env.DB.prepare('SELECT * FROM auth_states WHERE state_hash = ?').bind(sh).first() : null;
+  if (st) await env.DB.prepare('DELETE FROM auth_states WHERE state_hash = ?').bind(sh).run();   // 一回限り
+  if (!st || Date.now() - Date.parse(st.created_at) > STATE_SEC * 1000) return backToApp(env, 'expired');
+  if (url.searchParams.get('error') || !code) return backToApp(env, 'cancel', st.return_to);
+  const tok = await fetch('https://api.line.me/oauth2/v2.1/token', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: callbackUrl(env, url), client_id: env.LINE_LOGIN_CHANNEL_ID, client_secret: env.LINE_LOGIN_CHANNEL_SECRET || '', code_verifier: st.verifier }),
+  });
+  if (!tok.ok) return backToApp(env, 'failed', st.return_to);
+  const t = await tok.json();
+  // IDトークンは LINE の検証APIで確認し、iss・aud・exp・nonce・sub を照合する
+  const vr = await fetch('https://api.line.me/oauth2/v2.1/verify', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ id_token: t.id_token || '', client_id: env.LINE_LOGIN_CHANNEL_ID, nonce: st.nonce }),
+  });
+  if (!vr.ok) return backToApp(env, 'failed', st.return_to);
+  const p = await vr.json();
+  if (p.iss !== 'https://access.line.me' || String(p.aud) !== String(env.LINE_LOGIN_CHANNEL_ID) || p.nonce !== st.nonce || !p.sub || p.exp * 1000 < Date.now())
+    return backToApp(env, 'failed', st.return_to);
+  const subH = await subHash(env, p.sub);
+  const link = await env.DB.prepare('SELECT member_id FROM line_identities WHERE sub_hash = ?').bind(subH).first();
+
+  if (st.mode === 'link') {
+    if (link && link.member_id !== st.member_id) return backToApp(env, 'conflict', 'account');
+    if (!link) {
+      await env.DB.prepare('INSERT INTO line_identities(sub_hash,member_id,linked_at) VALUES (?,?,?)').bind(subH, st.member_id, now()).run();
+      await audit(env, st.member_id, 'line.link', st.member_id);
+    }
+    return new Response(null, { status: 302, headers: { Location: appUrl(env) + '/#/account?line=linked', 'Cache-Control': 'no-store' } });
+  }
+
+  if (link) {
+    const m = await env.DB.prepare('SELECT id, status FROM members WHERE id = ?').bind(link.member_id).first();
+    if (!m || m.status !== 'active') return backToApp(env, 'failed', st.return_to);
+    const token = await createSession(env, m.id);
+    await audit(env, m.id, 'auth.line_login', m.id);
+    return new Response(null, { status: 302, headers: { Location: appUrl(env) + '/#/' + (st.return_to === 'home' ? '' : st.return_to), 'Set-Cookie': cookieOf(COOKIE, token, SESSION_DAYS * 86400), 'Cache-Control': 'no-store' } });
+  }
+  // 未登録：LINEの識別子を一時保存し、登録・規約同意の画面へ（名前・画像では既存会員と自動統合しない）
+  const pend = randToken(32);
+  await env.DB.prepare('DELETE FROM line_pending WHERE expires_at < ?').bind(now()).run();
+  await env.DB.prepare('INSERT INTO line_pending(token_hash,sub_hash,display_name,return_to,expires_at) VALUES (?,?,?,?,?)')
+    .bind(await sha256(pend), subH, str(p.name, 80), st.return_to, new Date(Date.now() + PEND_SEC * 1000).toISOString()).run();
+  const q = new URLSearchParams({ line: 'new' });
+  if (st.return_to !== 'home') q.set('next', st.return_to);
+  return new Response(null, { status: 302, headers: { Location: appUrl(env) + '/#/join?' + q.toString(), 'Set-Cookie': cookieOf(PEND_COOKIE, pend, PEND_SEC), 'Cache-Control': 'no-store' } });
+});
+
+// LINE認証後の新規登録（規約同意が必須。パスワードは不要）
+route('GET', '/api/auth/line/pending', async (env, req) => {
+  const pend = readCookie(req, PEND_COOKIE);
+  if (!pend) return json({ pending: false });
+  const row = await env.DB.prepare('SELECT display_name, expires_at FROM line_pending WHERE token_hash = ?').bind(await sha256(pend)).first();
+  if (!row || Date.parse(row.expires_at) < Date.now()) return json({ pending: false });
+  return json({ pending: true, display_name: row.display_name });
+});
+
+route('POST', '/api/auth/line/register', async (env, req) => {
+  if (!originAllowed(env, req)) throw new HttpError(403, 'この操作は許可されていません');
+  const pend = readCookie(req, PEND_COOKIE);
+  const row = pend ? await env.DB.prepare('SELECT * FROM line_pending WHERE token_hash = ?').bind(await sha256(pend)).first() : null;
+  if (!row || Date.parse(row.expires_at) < Date.now()) throw new HttpError(401, 'LINEでの認証の期限が切れました。もう一度LINEでログインしてください');
+  const b = await body(req);
+  const name = str(b.name, 80);
+  if (!name) throw new HttpError(400, '氏名を入力してください');
+  if (b.consent !== CONSENT_VERSION) throw new HttpError(400, '利用規約・プライバシーポリシーへの同意が必要です');
+  let email = str(b.email, 200).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'メールアドレスを確認してください');
+  if (email && await env.DB.prepare('SELECT id FROM members WHERE email = ?').bind(email).first())
+    throw new HttpError(409, 'このメールアドレスは登録済みです。メールアドレスでログインしてから、アカウント画面でLINEと連携してください');
+  const dup = await env.DB.prepare('SELECT 1 FROM line_identities WHERE sub_hash = ?').bind(row.sub_hash).first();
+  if (dup) throw new HttpError(409, 'このLINEアカウントは別の会員と連携済みです');
+  const id = await nextId(env, 'member', 'GTHL-', 6);
+  const t = now();
+  if (!email) email = 'line:' + id.toLowerCase();
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO members(id,email,pass_hash,pass_salt,name,name_kana,birthdate,phone,lang,consent_version,consent_at,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, email, '', '', name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), str(b.lang, 5) || 'ja', CONSENT_VERSION, t, t, t),
+    env.DB.prepare('INSERT INTO line_identities(sub_hash,member_id,linked_at) VALUES (?,?,?)').bind(row.sub_hash, id, t),
+    env.DB.prepare('DELETE FROM line_pending WHERE token_hash = ?').bind(row.token_hash),
+  ]);
+  await audit(env, id, 'member.register_line', id);
+  const token = await createSession(env, id);
+  const h = new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  h.append('Set-Cookie', cookieOf(COOKIE, token, SESSION_DAYS * 86400));
+  h.append('Set-Cookie', cookieOf(PEND_COOKIE, '', 0));
+  const m = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(id).first();
+  return new Response(JSON.stringify({ member: publicMember(m), next: RETURN_ROUTES.includes(row.return_to) ? row.return_to : 'home' }), { status: 201, headers: h });
+});
+
+// 連携の解除（LINEしかログイン方法がない会員は、ログインできなくなるため解除しない）
+route('DELETE', '/api/me/line', async (env, req) => {
+  const m = await auth(env, req);
+  if (!m.pass_hash) throw new HttpError(400, 'LINEだけでログインしているため、連携は解除できません。退会はアカウント画面から行えます');
+  await env.DB.prepare('DELETE FROM line_identities WHERE member_id = ?').bind(m.id).run();
+  await audit(env, m.id, 'line.unlink', m.id);
+  return json({ ok: true });
+});
+
+route('GET', '/api/status', async (env) => json({ ok: true, line_login: !!(env.LINE_LOGIN_CHANNEL_ID && env.LINE_LOGIN_CHANNEL_SECRET && env.SUB_PEPPER), consent_version: CONSENT_VERSION }));
+
+
 export default {
   async fetch(req, env) {
     const cors = corsHeaders(env, req);

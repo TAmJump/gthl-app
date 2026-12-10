@@ -9,7 +9,10 @@
     "secret:key": "wrangler secret put DATA_KEY",
     "admin": "wrangler d1 execute gthl-db --remote --command \"UPDATE members SET role='admin' WHERE email='tiger@115en.com'\"",
     "dev": "wrangler dev --port 8787",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "db:line": "wrangler d1 execute gthl-db --remote --file=migrations/0002_line_login.sql",
+    "secret:line": "wrangler secret put LINE_LOGIN_CHANNEL_SECRET",
+    "secret:pepper": "wrangler secret put SUB_PEPPER"
   },
   "devDependencies": {
     "wrangler": "^4"

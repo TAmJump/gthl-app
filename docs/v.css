@@ -177,3 +177,7 @@
   .vx .trio li{box-shadow:6px 6px 0 var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){.vx *{transition:none!important}}
+.vx .lineb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#06C755;color:#fff;border:0;border-radius:10px;padding:14px 16px;font-weight:900;font-size:15px;text-decoration:none}
+.vx .lineb:hover{filter:brightness(.95)}
+.vx .orline{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font-size:12px;color:var(--muted)}
+.vx .orline::before,.vx .orline::after{content:"";flex:1;height:1px;background:var(--line)}
