@@ -784,43 +784,43 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(246,187,96,.45);b
 .doclist .d{font-size:12.5px;color:var(--stone);margin-top:auto}
 @media(max-width:760px){.doclist{grid-template-columns:1fr}}
 .doctool{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
-.paper{background:#fff;color:#111;max-width:210mm;margin:0 auto;padding:18mm 16mm;border:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.06);font:10.5pt/1.75 "Noto Serif JP","Yu Mincho",serif}
-.paper h1{font:700 17pt/1.3 "Noto Serif JP",serif;text-align:center;margin:0 0 14px;letter-spacing:.08em}
-.paper h2{font:700 11.5pt/1.4 "Noto Sans JP",sans-serif;margin:16px 0 6px;border-bottom:1px solid #111;padding-bottom:3px}
-.paper h3{font:700 10.5pt/1.4 "Noto Sans JP",sans-serif;margin:12px 0 2px}
-.paper p{margin:4px 0}
-.paper .r{text-align:right}
-.paper .small{font-size:9pt;color:#444}
-.paper table{width:100%;border-collapse:collapse;margin:6px 0}
-.paper .kv th,.paper .kv td,.paper .grid th,.paper .grid td{border:1px solid #444;padding:5px 8px;vertical-align:top;text-align:left;font-size:10pt}
-.paper .kv th,.paper .grid th{background:#f3f3f3;white-space:nowrap;width:1%}
-.paper .grid th{width:auto}
-.paper .fill{display:inline-block;border-bottom:1px solid #111;min-height:1.4em;padding:0 4px;outline:none;vertical-align:bottom}
-.paper .fill:focus{background:#FFF6DD}
-.paper .pre{font-weight:700}
-.paper .ck{font-family:sans-serif;margin-right:2px}
-.paper .sign{margin-top:18px;border:1px solid #444;padding:8px 12px}
-.paper .sign small{font:700 9pt "Noto Sans JP",sans-serif}
-.paper .sign .line{border-bottom:1px solid #999;padding:10px 0 4px;position:relative;min-height:2.2em}
-.paper .seal{position:absolute;right:4px;bottom:4px;width:26px;height:26px;border:1px solid #999;border-radius:50%;font-size:8pt;display:flex;align-items:center;justify-content:center;color:#999}
-.paper .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.paper .draft{margin-top:20px;font:9pt "Noto Sans JP",sans-serif;color:#b94d38;border-top:1px dashed #b94d38;padding-top:6px}
-.paper .wcard{width:91mm;border:1.5px dashed #111;padding:5mm;margin-top:8px;font-family:"Noto Sans JP",sans-serif}
-.paper .wtop{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0A4369;padding-bottom:3px;margin-bottom:4px}
-.paper .wtop b{font:900 14pt Montserrat,Arial,sans-serif;color:#0A4369}.paper .wtop b i{font-style:normal;color:#E9A23B}
-.paper .wtop small{font-size:7.5pt}
-.paper .wrow{display:grid;grid-template-columns:24mm 1fr;font-size:8.5pt;border-bottom:1px solid #ddd;padding:2px 0}
-.paper .wrow small{color:#555}
-.paper .wcard p{font-size:7.5pt;margin:4px 0 0}
+article.paper{background:#fff;color:#111;max-width:210mm;margin:0 auto;padding:18mm 16mm;border:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.06);font:10.5pt/1.75 "Noto Serif JP","Yu Mincho",serif}
+article.paper h1{font:700 17pt/1.3 "Noto Serif JP",serif;text-align:center;margin:0 0 14px;letter-spacing:.08em}
+article.paper h2{font:700 11.5pt/1.4 "Noto Sans JP",sans-serif;margin:16px 0 6px;border-bottom:1px solid #111;padding-bottom:3px}
+article.paper h3{font:700 10.5pt/1.4 "Noto Sans JP",sans-serif;margin:12px 0 2px}
+article.paper p{margin:4px 0}
+article.paper .r{text-align:right}
+article.paper .small{font-size:9pt;color:#444}
+article.paper table{width:100%;border-collapse:collapse;margin:6px 0}
+article.paper .kv th,article.paper .kv td,article.paper .grid th,article.paper .grid td{border:1px solid #444;padding:5px 8px;vertical-align:top;text-align:left;font-size:10pt}
+article.paper .kv th,article.paper .grid th{background:#f3f3f3;white-space:nowrap;width:1%}
+article.paper .grid th{width:auto}
+article.paper .fill{display:inline-block;border-bottom:1px solid #111;min-height:1.4em;padding:0 4px;outline:none;vertical-align:bottom}
+article.paper .fill:focus{background:#FFF6DD}
+article.paper .pre{font-weight:700}
+article.paper .ck{font-family:sans-serif;margin-right:2px}
+article.paper .sign{margin-top:18px;border:1px solid #444;padding:8px 12px}
+article.paper .sign small{font:700 9pt "Noto Sans JP",sans-serif}
+article.paper .sign .line{border-bottom:1px solid #999;padding:10px 0 4px;position:relative;min-height:2.2em}
+article.paper .seal{position:absolute;right:4px;bottom:4px;width:26px;height:26px;border:1px solid #999;border-radius:50%;font-size:8pt;display:flex;align-items:center;justify-content:center;color:#999}
+article.paper .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+article.paper .draft{margin-top:20px;font:9pt "Noto Sans JP",sans-serif;color:#b94d38;border-top:1px dashed #b94d38;padding-top:6px}
+article.paper .wcard{width:91mm;border:1.5px dashed #111;padding:5mm;margin-top:8px;font-family:"Noto Sans JP",sans-serif}
+article.paper .wtop{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0A4369;padding-bottom:3px;margin-bottom:4px}
+article.paper .wtop b{font:900 14pt Montserrat,Arial,sans-serif;color:#0A4369}article.paper .wtop b i{font-style:normal;color:#E9A23B}
+article.paper .wtop small{font-size:7.5pt}
+article.paper .wrow{display:grid;grid-template-columns:24mm 1fr;font-size:8.5pt;border-bottom:1px solid #ddd;padding:2px 0}
+article.paper .wrow small{color:#555}
+article.paper .wcard p{font-size:7.5pt;margin:4px 0 0}
 @media print{
   @page{size:A4;margin:0}
   body *{visibility:hidden}
-  .paper,.paper *{visibility:visible}
-  .paper{position:absolute;left:0;top:0;width:210mm;max-width:none;margin:0;border:0;box-shadow:none}
-  .paper .fill:empty{min-width:6em}
+  article.paper,article.paper *{visibility:visible}
+  article.paper{position:absolute;left:0;top:0;width:210mm;max-width:none;margin:0;border:0;box-shadow:none}
+  article.paper .fill:empty{min-width:6em}
 }
-.paper table.kv,.paper table.grid{width:100%!important;display:table!important;max-width:none!important}
-.paper table.kv td{width:auto}
+article.paper table.kv,article.paper table.grid{width:100%!important;display:table!important;max-width:none!important}
+article.paper table.kv td{width:auto}
 
 /* スマホ表示の修正（2026-12-10）：生年月日欄のはみ出し・ヘッダーの折り返し・ホームのアイコン図のはみ出し */
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;text-align:left}
@@ -833,4 +833,28 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .topbrand span{white-space:nowrap;font-size:12px}
   .t-hello{grid-template-columns:minmax(0,1fr) 34%}
   .minimosaic::after{inset:-6px 6px 6px -6px}
+}
+
+/* ===== 会員画面の見やすさ（2026-12-10）：カードは白地＋紺の枠でそろえる・アイコンの丸枠を中央に ===== */
+.t-c,.t-c:nth-of-type(odd){background:#fff!important;color:#0A4369!important;border:1.5px solid #0A4369!important}
+.t-c .k,.t-c:nth-of-type(odd) .k{color:#E9A23B!important}
+.t-c .small.muted,.t-c:nth-of-type(odd) .small.muted{color:#4b5f72!important}
+.t-c .go,.t-c:nth-of-type(odd) .go{color:#0A4369!important}
+.t-c .go svg.i,.t-c:nth-of-type(odd) .go svg.i{stroke:#0A4369!important}
+.t-c h3{color:#0A4369}
+.t-c .badge{background:#fff;border:1.5px solid #dde3ea}
+.headpict::before{inset:0!important;border-width:3px!important}
+.headpict{display:grid;place-items:center}
+.headpict .pict{width:60%!important;height:auto!important}
+.cert .head .no,.certificate .head .no{white-space:nowrap}
+@media(max-width:700px){
+  .bento{gap:10px}
+  .t-c{min-height:132px!important;padding:16px 16px 58px!important}
+  .t-c h3{font-size:18px;line-height:1.35;margin:4px 0 2px}
+  .t-c .k{font-size:11px;letter-spacing:.14em}
+  .t-c .badge{width:46px!important;height:46px!important;right:12px!important;bottom:12px!important}
+  .t-c .badge img.pict.lg{width:28px!important;height:28px!important}
+  .t-c .go{position:absolute;left:16px;bottom:16px}
+  .pagehead{grid-template-columns:minmax(0,1fr) 72px!important}
+  .headpict{width:72px!important;height:72px!important}
 }
