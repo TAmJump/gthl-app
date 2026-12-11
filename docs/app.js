@@ -568,27 +568,37 @@ function qrSvg(text) {
 // ---------------- 証明書カード（ID-1カード比率 85.6:54 ≒ 1.586:1） ----------------
 // 公的カードに似せない：写真・ICチップ・公的機関名は入れない
 function certCard(o) {
+  // o: name, id, certNo, verified, expires, status:[label, cls], qr(svg|html), demo
   const st = o.status || ['SAMPLE', 'sample'];
-  return `<div class="ccstage"><div class="ccard" tabindex="0" role="button" aria-label="証明書カード（タップで拡大）">
+  const valid = st[1] === 'ok';
+  const svc = [['08', '身元保証'], ['21', '終身サポート'], ['09', '後見']];
+  return `<div class="ccstage"><div class="ccard${o.demo ? ' demo' : ''}" tabindex="0" role="button" aria-label="証明書カード（タップで拡大）">
     <div class="ccface ccfront">
-      <div class="cctop"><span class="cclogo">GOTO<b>LIFE</b></span><span class="ccst ${st[1]}">${esc(st[0])}</span></div>
-      <div class="cckind">GotoLink MEMBER CERTIFICATE</div>
-      <div class="ccname">${esc(o.name)}</div>
-      <div class="ccgrid">
-        <div><small>会員番号</small><b>${esc(o.id)}</b></div>
-        <div><small>証明書番号</small><b>${esc(o.certNo)}</b></div>
-        <div><small>本人確認</small><b class="${o.verified ? 'okc' : 'warnc'}">${o.verified ? '確認済' : '未確認'}</b></div>
-        <div><small>有効期限</small><b>${esc(o.expires)}</b></div>
+      <i class="ccwave" aria-hidden="true"></i>
+      <div class="cctop"><span class="cckind">MEMBER CERTIFICATE</span><span class="cclogo"><small>身元保証・終身サポート</small><span>GOTO<b>LIFE</b></span></span></div>
+      <div class="ccmain">
+        <div class="ccface-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 56c2-11 10-17 20-17s18 6 20 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <div class="ccwho">
+          <div class="ccname">${esc(o.name)}</div>
+          <div class="ccid">ID　${esc(o.id)}</div>
+          <div class="ccbadges"><span class="${o.verified ? 'on' : 'off'}">${o.verified ? '本人確認済' : '本人確認 未確認'}</span><span class="${valid ? 'on' : 'off'}">証明書 ${valid ? '有効' : esc(st[0])}</span></div>
+        </div>
+        <div class="ccfqr"><div class="ccqrbox">${o.qr}</div><em>Digital Certificate</em></div>
       </div>
-      <div class="ccfoot">本人確認・登録証明書</div>
+      <div class="ccsvc">${svc.map(([ic, t]) => `<span><img src="img/icons/${ic}.png" alt="">${t}</span>`).join('')}</div>
+      ${o.demo ? '<b class="ccdemo">DEMO</b>' : ''}
     </div>
     <div class="ccface ccback">
-      <div class="ccqr">${o.qr}</div>
-      <div class="ccbinfo">
-        <small>照会番号</small><b class="ccref">${esc(o.ref)}</b>
-        <p>QRを読み取ると有効性を確認できます。住所・連絡先は表示されません。公的証明書ではありません。</p>
-        <div class="ccorg">特定非営利活動法人 GO TO HAPPY LIFE<br>info@115en.com</div>
+      <i class="ccwave" aria-hidden="true"></i>
+      <div class="ccbmain">
+        <div class="ccqrbox">${o.qr}</div>
+        <div class="ccbinfo">
+          <small>証明書番号</small><b>${esc(o.certNo)}</b>
+          <small>有効期限</small><b>${esc(o.expires)}</b>
+          <small>発行団体</small><b class="ccorg">特定非営利活動法人<br>GO TO HAPPY LIFE</b>
+        </div>
       </div>
+      <p class="ccnote"><span aria-hidden="true">i</span>この証明書は、GOTOLIFE が発行する会員の登録と本人確認の状況を示すデジタル証明書です。QRコードで有効性を確認できます。公的証明書ではありません。</p>
     </div>
   </div></div>`;
 }
@@ -907,9 +917,23 @@ async function renderDocs() {
   ]);
   me = mine.member;
   const cert = (c.certificates || []).find((x) => !x.revoked_at && Date.parse(x.expires_at) > Date.now());
+  let cardHtml = '';
+  if (doc.k === 'cert') {
+    const local = store.get('gthl-cert');
+    const usable = cert && local && local.id === cert.id;
+    const last = (c.certificates || [])[0];
+    const st = cert ? ['正式発行済', 'ok'] : last && last.revoked_at ? ['失効', 'ng'] : last ? ['期限切れ', 'ng'] : ['未発行', 'sample'];
+    cardHtml = `<section class="ccwrap ccondoc noprint">
+      ${certCard({ name: me.name, id: me.id, certNo: cert ? cert.id : '—', verified: me.identity_status === 'verified', expires: cert ? d(cert.expires_at) : '—', status: st, qr: usable ? qrSvg(verifyUrl(local.token)) : `<div class="ccnoqr">${cert ? 'この端末に照会QRなし' : '発行後にQRを表示'}</div>` })}
+      <div class="ccbar"><div class="cctabs" role="tablist"><button type="button" class="on" data-side="front" role="tab" aria-selected="true">表面</button><button type="button" data-side="back" role="tab" aria-selected="false">裏面</button></div><button type="button" class="btn sm ghost" id="ccbig">拡大表示</button>${cert ? '' : '<a class="btn sm coral" href="#/cert">証明書を発行</a>'}</div>
+      <p class="small muted" style="margin:0;text-align:center">スマホではこのカードを提示。カードをタップすると拡大。下は印刷用（A4）。</p>
+    </section>`;
+  }
   view.innerHTML = `<div class="doctool"><a class="btn ghost" href="#/docs">← 書類の一覧</a><span class="small muted">下線の空欄は書き込めます（保存はされません）</span><button class="btn coral" id="print">印刷・PDF保存</button></div>
+  ${cardHtml}
   <article class="paper" data-gl-skip>${doc.html(me, { wishes: w.wishes, pets: p.pets, cert })}${G.draftNote}</article>`;
   $('#print').onclick = () => window.print();
+  if (cardHtml) bindCertCard(view);
 }
 
 // ---------------- 寄付 ----------------
