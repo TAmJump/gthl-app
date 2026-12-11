@@ -16,6 +16,7 @@
     "db:admin": "wrangler d1 execute gthl-db --remote --file=migrations/0003_admin.sql",
     "secret:admin": "wrangler secret put ADMIN_SETUP_TOKEN",
     "db:consent": "wrangler d1 execute gthl-db --remote --file=migrations/0004_consent_webhook.sql",
+    "db:roman": "wrangler d1 execute gthl-db --remote --file=migrations/0005_name_roman.sql",
     "backup": "wrangler d1 export gthl-db --remote --output=backup-gthl-db.sql"
   },
   "devDependencies": {

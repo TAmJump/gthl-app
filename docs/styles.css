@@ -890,8 +890,9 @@ h1,h2,h3{font-weight:800;letter-spacing:-.01em}
 .ccface-ic{aspect-ratio:1;border-radius:2.2cqw;background:#eef2f6;color:#8aa0b4;display:grid;place-items:center;border-right:.25cqw solid #dde3ea}
 .ccface-ic svg{width:70%;height:70%}
 .ccwho{min-width:0;border-left:.25cqw solid #dde3ea;padding-left:3.4cqw}
-.ccname{font:900 6.6cqw/1.15 "Noto Sans JP",sans-serif;letter-spacing:.08em;color:#14202b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ccid{margin-top:1.2cqw;font:600 2.6cqw/1 "Montserrat",sans-serif;letter-spacing:.08em;color:#4b5f72}
+.ccname{font:500 6.2cqw/1.15 "Noto Sans JP",sans-serif;letter-spacing:.1em;color:#14202b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccroman{margin-top:.9cqw;font:600 2.5cqw/1 "Montserrat",sans-serif;letter-spacing:.2em;color:#0A4369;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccid{margin-top:1.4cqw;font:600 2.6cqw/1 "Montserrat",sans-serif;letter-spacing:.08em;color:#4b5f72}
 .ccbadges{display:flex;flex-wrap:wrap;gap:1.4cqw;margin-top:2.4cqw}
 .ccbadges span{font:700 2.2cqw/1 "Noto Sans JP",sans-serif;padding:1.2cqw 2.2cqw;border-radius:99px;white-space:nowrap}
 .ccbadges .on{background:#fbecc9;color:#7a5200}

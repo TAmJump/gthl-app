@@ -197,3 +197,6 @@ CREATE TABLE IF NOT EXISTS line_webhook_events (
   event_at TEXT,
   received_at TEXT NOT NULL
 );
+
+-- 0005：氏名のローマ字表記（証明書カード用）
+-- ALTER TABLE members ADD COLUMN name_roman TEXT;  （新規環境では migrations/0005_name_roman.sql を実行）

@@ -565,6 +565,25 @@ function qrSvg(text) {
   return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
 }
 
+// ふりがな → ローマ字（ヘボン式・パスポート表記に近い形。長音は省略）。例：おおした じん → OSHITA JIN
+function kanaRoman(k) {
+  if (!k) return '';
+  let s = String(k).replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/ー/g, '');
+  const Y = { きゃ: 'kya', きゅ: 'kyu', きょ: 'kyo', しゃ: 'sha', しゅ: 'shu', しょ: 'sho', ちゃ: 'cha', ちゅ: 'chu', ちょ: 'cho', にゃ: 'nya', にゅ: 'nyu', にょ: 'nyo', ひゃ: 'hya', ひゅ: 'hyu', ひょ: 'hyo', みゃ: 'mya', みゅ: 'myu', みょ: 'myo', りゃ: 'rya', りゅ: 'ryu', りょ: 'ryo', ぎゃ: 'gya', ぎゅ: 'gyu', ぎょ: 'gyo', じゃ: 'ja', じゅ: 'ju', じょ: 'jo', びゃ: 'bya', びゅ: 'byu', びょ: 'byo', ぴゃ: 'pya', ぴゅ: 'pyu', ぴょ: 'pyo' };
+  const M = 'あa,いi,うu,えe,おo,かka,きki,くku,けke,こko,さsa,しshi,すsu,せse,そso,たta,ちchi,つtsu,てte,とto,なna,にni,ぬnu,ねne,のno,はha,ひhi,ふfu,へhe,ほho,まma,みmi,むmu,めme,もmo,やya,ゆyu,よyo,らra,りri,るru,れre,ろro,わwa,をo,んn,がga,ぎgi,ぐgu,げge,ごgo,ざza,じji,ずzu,ぜze,ぞzo,だda,ぢji,づzu,でde,どdo,ばba,びbi,ぶbu,べbe,ぼbo,ぱpa,ぴpi,ぷpu,ぺpe,ぽpo,ぁa,ぃi,ぅu,ぇe,ぉo,ゃya,ゅyu,ょyo,ゔvu'.split(',').reduce((o, x) => ((o[x[0]] = x.slice(1)), o), {});
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const two = s.slice(i, i + 2);
+    if (Y[two]) { out += Y[two]; i++; continue; }
+    const c = s[i];
+    if (c === 'っ') { const nx = Y[s.slice(i + 1, i + 3)] || M[s[i + 1]] || ''; out += nx.startsWith('ch') ? 't' : nx[0] || ''; continue; }
+    if (c === 'ん' && /^[bmp]/.test(M[s[i + 1]] || '')) { out += 'm'; continue; }
+    out += M[c] !== undefined ? M[c] : /[\s\u3000]/.test(c) ? ' ' : /[a-zA-Z]/.test(c) ? c : '';
+  }
+  return out.replace(/oo|ou/g, 'o').replace(/uu/g, 'u').replace(/\s+/g, ' ').trim().toUpperCase();
+}
+const romanOf = (m) => (m && (m.name_roman || kanaRoman(m.name_kana))) || '';
+
 // ---------------- 証明書カード（ID-1カード比率 85.6:54 ≒ 1.586:1） ----------------
 // 公的カードに似せない：写真・ICチップ・公的機関名は入れない
 function certCard(o) {
@@ -580,6 +599,7 @@ function certCard(o) {
         <div class="ccface-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 56c2-11 10-17 20-17s18 6 20 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>
         <div class="ccwho">
           <div class="ccname">${esc(o.name)}</div>
+          ${o.roman ? `<div class="ccroman" data-gl-skip>${esc(o.roman)}</div>` : ''}
           <div class="ccid">ID　${esc(o.id)}</div>
           <div class="ccbadges"><span class="${o.verified ? 'on' : 'off'}">${o.verified ? '本人確認済' : '本人確認 未確認'}</span><span class="${valid ? 'on' : 'off'}">証明書 ${valid ? '有効' : esc(st[0])}</span></div>
         </div>
@@ -649,7 +669,7 @@ async function renderCert() {
   view.innerHTML = `
   ${head('Digital identity', 'デジタル証明書', '本人確認・登録の事実だけを示す無料の証明書。照会用QRは期限付きで、再発行すると前の証明書は失効します。')}
   <div class="ccwrap">
-    ${certCard({ name: me.name, id: me.id, certNo: active ? active.id : '—', verified, expires: active ? d(active.expires_at) : '—', status: st, qr, ref: active ? active.id : '—' })}
+    ${certCard({ name: me.name, roman: romanOf(me), id: me.id, certNo: active ? active.id : '—', verified, expires: active ? d(active.expires_at) : '—', status: st, qr, ref: active ? active.id : '—' })}
     <div class="ccbar">
       <div class="seg cctabs" role="tablist"><button type="button" class="on" data-side="front" role="tab" aria-selected="true">表面</button><button type="button" data-side="back" role="tab" aria-selected="false">裏面</button></div>
       <button type="button" class="btn sm ghost" id="ccbig">拡大表示</button>
@@ -924,7 +944,7 @@ async function renderDocs() {
     const last = (c.certificates || [])[0];
     const st = cert ? ['正式発行済', 'ok'] : last && last.revoked_at ? ['失効', 'ng'] : last ? ['期限切れ', 'ng'] : ['未発行', 'sample'];
     cardHtml = `<section class="ccwrap ccondoc noprint">
-      ${certCard({ name: me.name, id: me.id, certNo: cert ? cert.id : '—', verified: me.identity_status === 'verified', expires: cert ? d(cert.expires_at) : '—', status: st, qr: usable ? qrSvg(verifyUrl(local.token)) : `<div class="ccnoqr">${cert ? 'この端末に照会QRなし' : '発行後にQRを表示'}</div>` })}
+      ${certCard({ name: me.name, roman: romanOf(me), id: me.id, certNo: cert ? cert.id : '—', verified: me.identity_status === 'verified', expires: cert ? d(cert.expires_at) : '—', status: st, qr: usable ? qrSvg(verifyUrl(local.token)) : `<div class="ccnoqr">${cert ? 'この端末に照会QRなし' : '発行後にQRを表示'}</div>` })}
       <div class="ccbar"><div class="cctabs" role="tablist"><button type="button" class="on" data-side="front" role="tab" aria-selected="true">表面</button><button type="button" data-side="back" role="tab" aria-selected="false">裏面</button></div><button type="button" class="btn sm ghost" id="ccbig">拡大表示</button>${cert ? '' : '<a class="btn sm coral" href="#/cert">証明書を発行</a>'}</div>
       <p class="small muted" style="margin:0;text-align:center">スマホではこのカードを提示。カードをタップすると拡大。下は印刷用（A4）。</p>
     </section>`;
@@ -986,6 +1006,7 @@ async function renderAccount() {
       <div class="small muted">会員ID ${esc(m.id)}／${esc(m.email)}</div>
       <label class="f">氏名<input type="text" name="name" value="${esc(m.name)}" required></label>
       <label class="f">ふりがな<input type="text" name="name_kana" value="${esc(m.name_kana)}"></label>
+      <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" value="${esc(m.name_roman || '')}" placeholder="OSHITA JIN" autocapitalize="characters" pattern="[A-Za-z '\-.]*"></label>
       <div class="grid2"><label class="f">生年月日<input type="date" name="birthdate" value="${esc(m.birthdate)}"></label><label class="f">電話番号<input type="tel" name="phone" value="${esc(m.phone)}"></label></div>
       <label class="f">住所<input type="text" name="address" value="${esc(m.address)}"></label>
       <label class="f">緊急連絡先<input type="text" name="emergency" value="${esc(m.emergency)}" placeholder="氏名・続柄・電話番号"></label>

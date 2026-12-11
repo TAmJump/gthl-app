@@ -165,7 +165,7 @@ async function auth(env, req, roles = null) {
 }
 
 const publicMember = (m) => ({
-  id: m.id, email: String(m.email || '').startsWith('line:') ? '' : m.email, role: m.role, name: m.name, name_kana: m.name_kana, birthdate: m.birthdate,
+  id: m.id, email: String(m.email || '').startsWith('line:') ? '' : m.email, role: m.role, name: m.name, name_kana: m.name_kana, name_roman: m.name_roman || '', birthdate: m.birthdate,
   phone: m.phone, lang: m.lang, identity_status: m.identity_status, identity_method: m.identity_method,
   identity_at: m.identity_at, created_at: m.created_at,
 });
@@ -257,6 +257,11 @@ route('PUT', '/api/me', async (env, req) => {
     `UPDATE members SET name=?, name_kana=?, birthdate=?, phone=?, lang=?, address_enc=?, emergency_enc=?, updated_at=? WHERE id=?`
   ).bind(str(b.name, 80) || m.name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja',
     await seal(env, str(b.address, 300)), await seal(env, str(b.emergency, 300)), now(), m.id).run();
+  // ローマ字氏名（英大文字・スペース・ハイフン・アポストロフィのみ）。列の追加前でも他の項目は保存できるよう別に更新
+  if (b.name_roman !== undefined) {
+    const roman = String(b.name_roman || '').replace(/\u3000/g, ' ').toUpperCase().replace(/[^A-Z '\-.]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    try { await env.DB.prepare('UPDATE members SET name_roman = ? WHERE id = ?').bind(roman, m.id).run(); } catch (e) { /* 0005 未適用 */ }
+  }
   await audit(env, m.id, 'member.update', m.id);
   return json({ ok: true });
 });
