@@ -931,3 +931,11 @@ h1,h2,h3{font-weight:800;letter-spacing:-.01em}
   .ccover .ccbig{width:min(calc(100svh - 150px),calc(92vw*1.586));transform:translate(-50%,-50%) rotate(90deg)}
 }
 @media(max-width:700px){.ccstage{width:min(100%,calc((100svh - 240px)*1.586))}}
+
+/* 国籍の選択（2026-12-11） */
+.natf{border:0;padding:0;margin:0}
+.natf legend{padding:0;margin-bottom:6px}
+.natopts{display:flex;gap:18px;flex-wrap:wrap}
+.natnote{display:block;margin-top:4px;font-size:12px}
+.optmk{display:none;font-size:12px;color:#4b5f72;margin-left:4px}
+label.f.opt .optmk{display:inline}

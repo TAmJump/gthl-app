@@ -167,18 +167,28 @@ async function auth(env, req, roles = null) {
 // ふりがな（ひらがな・カタカナ）とローマ字氏名（英大文字）は必須
 const KANA_RE = /^[\u3041-\u3096\u30a1-\u30f6ー・\s\u3000]+$/;
 const normRoman = (v) => String(v || '').replace(/\u3000/g, ' ').toUpperCase().replace(/[^A-Z '\-.]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+// 氏名の表記ルール：ローマ字は全員必須。ふりがなは氏名に漢字が含まれる場合だけ必須
+// （かなだけの氏名は氏名をそのままふりがなに。アルファベットの氏名は任意）。国籍は記録のみで、必須・任意には関係しない
+const KANJI_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff々〆]/;
 function needNames(b) {
-  const kana = str(b.name_kana, 80), roman = normRoman(b.name_roman);
-  if (!kana || !KANA_RE.test(kana)) throw new HttpError(400, 'ふりがなを、ひらがな・カタカナで入力してください');
+  const nat = b.nationality === 'JP' || b.nationality === 'OTHER' ? b.nationality : '';
+  if (!nat) throw new HttpError(400, '国籍を選んでください');
+  const name = str(b.name, 80);
+  let kana = str(b.name_kana, 80);
+  if (!kana && name && KANA_RE.test(name)) kana = name;
+  const roman = normRoman(b.name_roman);
+  if (kana && !KANA_RE.test(kana)) throw new HttpError(400, 'ふりがなを、ひらがな・カタカナで入力してください');
+  if (KANJI_RE.test(name) && !kana) throw new HttpError(400, '氏名に漢字がある場合は、ふりがなを入力してください');
   if (!roman) throw new HttpError(400, '氏名のローマ字を入力してください');
-  return { kana, roman };
+  return { kana, roman, nat };
 }
-async function saveRoman(env, id, roman) {
-  try { await env.DB.prepare('UPDATE members SET name_roman = ? WHERE id = ?').bind(roman, id).run(); } catch (e) { /* 0005 未適用 */ }
+async function saveRoman(env, id, nm) {
+  try { await env.DB.prepare('UPDATE members SET name_roman = ? WHERE id = ?').bind(nm.roman, id).run(); } catch (e) { /* 0005 未適用 */ }
+  try { await env.DB.prepare('UPDATE members SET nationality = ? WHERE id = ?').bind(nm.nat, id).run(); } catch (e) { /* 0006 未適用 */ }
 }
 
 const publicMember = (m) => ({
-  id: m.id, email: String(m.email || '').startsWith('line:') ? '' : m.email, role: m.role, name: m.name, name_kana: m.name_kana, name_roman: m.name_roman || '', birthdate: m.birthdate,
+  id: m.id, email: String(m.email || '').startsWith('line:') ? '' : m.email, role: m.role, name: m.name, name_kana: m.name_kana, name_roman: m.name_roman || '', nationality: m.nationality || '', birthdate: m.birthdate,
   phone: m.phone, lang: m.lang, identity_status: m.identity_status, identity_method: m.identity_method,
   identity_at: m.identity_at, created_at: m.created_at,
 });
@@ -212,7 +222,7 @@ route('POST', '/api/auth/register', async (env, req) => {
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
   ).bind(id, email, hash, salt, name, nm.kana, str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja',
     CONSENT_VERSION, t, t, t).run();
-  await saveRoman(env, id, nm.roman);
+  await saveRoman(env, id, nm);
   await recordConsent(env, id, CONSENT_VERSION, LANG_CODES.includes(b.lang) ? b.lang : 'ja', 'register');
   await audit(env, id, 'member.register', id);
   const m = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(id).first();
@@ -273,7 +283,7 @@ route('PUT', '/api/me', async (env, req) => {
     `UPDATE members SET name=?, name_kana=?, birthdate=?, phone=?, lang=?, address_enc=?, emergency_enc=?, updated_at=? WHERE id=?`
   ).bind(str(b.name, 80) || m.name, nm.kana, str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja',
     await seal(env, str(b.address, 300)), await seal(env, str(b.emergency, 300)), now(), m.id).run();
-  await saveRoman(env, m.id, nm.roman);
+  await saveRoman(env, m.id, nm);
   await audit(env, m.id, 'member.update', m.id);
   return json({ ok: true });
 });
@@ -976,7 +986,7 @@ route('POST', '/api/auth/line/register', async (env, req) => {
   await recordConsent(env, id, CONSENT_VERSION, LANG_CODES.includes(b.lang) ? b.lang : 'ja', 'register_line');
   await audit(env, id, 'member.register_line', id);
   await dropCurrentSession(env, req);
-  await saveRoman(env, id, nm.roman);
+  await saveRoman(env, id, nm);
   const token = await createSession(env, id);
   const h = new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   h.append('Set-Cookie', cookieOf(COOKIE, token, SESSION_DAYS * 86400));
