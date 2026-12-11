@@ -565,6 +565,66 @@ function qrSvg(text) {
   return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
 }
 
+// ---------------- 証明書カード（ID-1カード比率 85.6:54 ≒ 1.586:1） ----------------
+// 公的カードに似せない：写真・ICチップ・公的機関名は入れない
+function certCard(o) {
+  const st = o.status || ['SAMPLE', 'sample'];
+  return `<div class="ccstage"><div class="ccard" tabindex="0" role="button" aria-label="証明書カード（タップで拡大）">
+    <div class="ccface ccfront">
+      <div class="cctop"><span class="cclogo">GOTO<b>LIFE</b></span><span class="ccst ${st[1]}">${esc(st[0])}</span></div>
+      <div class="cckind">GotoLink MEMBER CERTIFICATE</div>
+      <div class="ccname">${esc(o.name)}</div>
+      <div class="ccgrid">
+        <div><small>会員番号</small><b>${esc(o.id)}</b></div>
+        <div><small>証明書番号</small><b>${esc(o.certNo)}</b></div>
+        <div><small>本人確認</small><b class="${o.verified ? 'okc' : 'warnc'}">${o.verified ? '確認済' : '未確認'}</b></div>
+        <div><small>有効期限</small><b>${esc(o.expires)}</b></div>
+      </div>
+      <div class="ccfoot">本人確認・登録証明書</div>
+    </div>
+    <div class="ccface ccback">
+      <div class="ccqr">${o.qr}</div>
+      <div class="ccbinfo">
+        <small>照会番号</small><b class="ccref">${esc(o.ref)}</b>
+        <p>QRを読み取ると有効性を確認できます。住所・連絡先は表示されません。公的証明書ではありません。</p>
+        <div class="ccorg">特定非営利活動法人 GO TO HAPPY LIFE<br>info@115en.com</div>
+      </div>
+    </div>
+  </div></div>`;
+}
+function bindCertCard(root) {
+  const card = root.querySelector('.ccard');
+  if (!card) return;
+  const tabs = root.querySelectorAll('.cctabs button');
+  const side = (s) => {
+    card.classList.toggle('flip', s === 'back');
+    tabs.forEach((b) => { const on = b.dataset.side === s; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  };
+  tabs.forEach((b) => (b.onclick = () => side(b.dataset.side)));
+  const big = () => {
+    const ov = document.createElement('div');
+    ov.className = 'ccover';
+    ov.innerHTML = `<button type="button" class="ccclose" aria-label="閉じる">×</button><div class="ccbig"></div><div class="ccbtabs"><button type="button" data-side="front">表面</button><button type="button" data-side="back">裏面</button></div>`;
+    const c2 = card.cloneNode(true);
+    c2.removeAttribute('tabindex');
+    ov.querySelector('.ccbig').appendChild(c2);
+    const set = (s) => { c2.classList.toggle('flip', s === 'back'); ov.querySelectorAll('.ccbtabs button').forEach((b) => b.classList.toggle('on', b.dataset.side === s)); };
+    set(card.classList.contains('flip') ? 'back' : 'front');
+    ov.querySelectorAll('.ccbtabs button').forEach((b) => (b.onclick = () => set(b.dataset.side)));
+    c2.onclick = () => set(c2.classList.contains('flip') ? 'front' : 'back');
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc1); };
+    const esc1 = (e) => { if (e.key === 'Escape') close(); };
+    ov.querySelector('.ccclose').onclick = close;
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    document.addEventListener('keydown', esc1);
+    document.body.appendChild(ov);
+  };
+  card.onclick = big;
+  card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); big(); } };
+  const bb = root.querySelector('#ccbig');
+  if (bb) bb.onclick = big;
+}
+
 async function renderCert() {
   const [r, mine] = await Promise.all([api('/api/certificates'), api('/api/me')]);
   me = mine.member;
@@ -572,25 +632,34 @@ async function renderCert() {
   const active = r.certificates.find((c) => !c.revoked_at && Date.parse(c.expires_at) > Date.now());
   const usable = active && local && local.id === active.id;
   const verified = me.identity_status === 'verified';
+  const last = r.certificates[0];
+  // 状態表示：正式発行済／失効／期限切れ／SAMPLE（未発行のときは見本として表示）／DEMO（デモ画面）
+  const st = active ? ['正式発行済', 'ok'] : last && last.revoked_at ? ['失効', 'ng'] : last ? ['期限切れ', 'ng'] : ['SAMPLE', 'sample'];
+  const qr = usable ? qrSvg(verifyUrl(local.token)) : `<div class="ccnoqr">${active ? 'この端末に照会QRなし' : '発行後にQRを表示'}</div>`;
   view.innerHTML = `
   ${head('Digital identity', 'デジタル証明書', '本人確認・登録の事実だけを示す無料の証明書。照会用QRは期限付きで、再発行すると前の証明書は失効します。')}
-  <div class="grid2">
-    <div class="cert">
-      <div class="head"><div><div class="eyebrow">GotoLink / Member certificate</div><div class="no">本人確認・登録証明書</div></div><span class="no">${active ? esc(active.id) : '未発行'}</span></div>
-      <div class="nm">${esc(me.name)}</div>
-      <div class="no">${esc(me.id)}</div>
-      <dl>
+  <div class="ccwrap">
+    ${certCard({ name: me.name, id: me.id, certNo: active ? active.id : '—', verified, expires: active ? d(active.expires_at) : '—', status: st, qr, ref: active ? active.id : '—' })}
+    <div class="ccbar">
+      <div class="seg cctabs" role="tablist"><button type="button" class="on" data-side="front" role="tab" aria-selected="true">表面</button><button type="button" data-side="back" role="tab" aria-selected="false">裏面</button></div>
+      <button type="button" class="btn sm ghost" id="ccbig">拡大表示</button>
+    </div>
+    <p class="small muted" style="margin:0;text-align:center">カードをタップすると拡大。裏面のQRを提示先に読み取ってもらいます。</p>
+  </div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card stack">
+      <h3>証明書の詳細</h3>
+      <dl class="ccdl">
         <dt>本人確認</dt><dd>${verified ? `<span class="pill ok">確認済</span> <span class="small muted">${d(me.identity_at)}</span>` : '<span class="pill warn">未確認</span>'}</dd>
         <dt>登録</dt><dd><span class="pill ok">有効</span></dd>
+        <dt>証明書の種別</dt><dd>本人確認・登録証明書</dd>
+        <dt>発行日</dt><dd>${active ? d(active.issued_at) : '—'}</dd>
+        <dt>有効期限</dt><dd>${active ? d(active.expires_at) : '—'}</dd>
         <dt>債務保証</dt><dd>なし</dd>
         <dt>緊急対応契約</dt><dd>なし</dd>
         <dt>医療同意・代理権</dt><dd>なし</dd>
-        <dt>有効期限</dt><dd>${active ? d(active.expires_at) : '—'}</dd>
       </dl>
-      <div class="qr">${usable ? qrSvg(verifyUrl(local.token)) : '<div class="empty" style="width:120px;height:120px;padding:8px;font-size:11px;display:flex;align-items:center">この端末に照会QRなし</div>'}
-        <div class="small muted">提示先がQRを読み取ると、証明書の有効性を確認できます。住所や連絡先は表示されません。</div>
-      </div>
-      ${active ? '' : '<div class="void">未発行</div>'}
+      <div class="note">この証明書は人格・信用・債務・将来の行動を保証するものではなく、公的証明書でもありません。受け入れるかどうかは提示先の判断になります。</div>
     </div>
     <div class="stack">
       <div class="card stack">
@@ -602,13 +671,13 @@ async function renderCert() {
           ${usable ? '<button class="btn ghost" id="copy">照会URLをコピー</button>' : ''}
         </div>
       </div>
-      <div class="note">この証明書は人格・信用・債務・将来の行動を保証するものではなく、公的証明書でもありません。受け入れるかどうかは提示先の判断になります。</div>
       <div class="card"><h3 style="margin-bottom:8px">発行履歴</h3>
         ${r.certificates.length ? `<table class="t"><tr><th>証明番号</th><th>発行</th><th>状態</th></tr>${r.certificates.map((c) =>
           `<tr><td class="latin">${esc(c.id)}</td><td>${d(c.issued_at)}</td><td>${c.revoked_at ? '<span class="pill">失効</span>' : Date.parse(c.expires_at) < Date.now() ? '<span class="pill">期限切れ</span>' : '<span class="pill ok">有効</span>'}</td></tr>`).join('')}</table>` : '<div class="empty">発行履歴なし</div>'}
       </div>
     </div>
   </div>`;
+  bindCertCard(view);
   $('#issue').onclick = async () => {
     try {
       const c = await api('/api/certificates', { method: 'POST' });

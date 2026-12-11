@@ -867,3 +867,49 @@ h1,h2,h3{font-weight:800;letter-spacing:-.01em}
 .pagehead .no,.eyebrow,.t-c .k,.t-card .k{font-style:normal;font-weight:800;letter-spacing:.16em}
 .brand b,.topbrand b,.lplogo{font-family:"Montserrat",sans-serif!important;font-weight:900!important;letter-spacing:-.02em!important}
 .pet .mono{font-style:normal}
+
+/* ===== 証明書カード（ID-1カード比率 85.6:54）2026-12-11 ===== */
+.ccwrap{display:grid;justify-items:center;gap:12px}
+.ccstage{width:min(100%,560px,calc((100svh - 300px)*1.586));min-width:260px;perspective:1400px}
+.ccard{position:relative;width:100%;aspect-ratio:85.6/54;container-type:inline-size;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);cursor:zoom-in;border-radius:4.2cqw;outline-offset:4px}
+.ccard.flip{transform:rotateY(180deg)}
+.ccface{position:absolute;inset:0;border-radius:4.2cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#FFFAF0;border:.45cqw solid #0A4369;color:#0A4369;padding:5.2cqw 5.8cqw;box-shadow:0 1.8cqw 4.5cqw rgba(10,67,105,.16);font-family:"Noto Sans JP",sans-serif}
+.ccfront::before{content:"";position:absolute;left:0;right:0;top:0;height:1.6cqw;background:#F6BB60}
+.ccfront::after{content:"";position:absolute;right:-12cqw;bottom:-16cqw;width:46cqw;height:46cqw;border-radius:50%;border:.5cqw solid rgba(246,187,96,.45)}
+.ccback{transform:rotateY(180deg);display:grid;grid-template-columns:38cqw 1fr;gap:4.5cqw;align-items:center}
+.cctop{display:flex;justify-content:space-between;align-items:center}
+.cclogo{font:900 5.4cqw/1 "Montserrat",sans-serif;letter-spacing:-.03em;color:#22262b}
+.cclogo b{color:#E9A23B}
+.ccst{font:800 2.6cqw/1 "Montserrat","Noto Sans JP",sans-serif;letter-spacing:.08em;padding:1.2cqw 2.4cqw;border-radius:99px;border:.35cqw solid currentColor;white-space:nowrap}
+.ccst.ok{color:#1e7a3a;background:#e5f4e9}
+.ccst.ng{color:#c0392b;background:#fde8e6}
+.ccst.sample,.ccst.demo{color:#7a5200;background:#fff1d6}
+.cckind{margin-top:3.4cqw;font:800 2.25cqw/1.2 "Montserrat",sans-serif;letter-spacing:.16em;color:#E9A23B}
+.ccname{margin-top:1.6cqw;font:800 7cqw/1.15 "Noto Sans JP",sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccgrid{position:relative;z-index:1;margin-top:3.2cqw;display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw 4cqw}
+.ccgrid small,.ccbinfo small{display:block;font:700 2.1cqw/1.2 "Noto Sans JP",sans-serif;color:#4b5f72;letter-spacing:.04em}
+.ccgrid b{display:block;margin-top:.6cqw;font:800 3.3cqw/1.2 "Montserrat","Noto Sans JP",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccgrid b.okc{color:#1e7a3a}.ccgrid b.warnc{color:#a06a00}
+.ccfoot{position:absolute;left:5.8cqw;bottom:4.2cqw;font:700 2.2cqw/1 "Noto Sans JP",sans-serif;color:#4b5f72}
+.ccqr{background:#fff;border:.35cqw solid #dde3ea;border-radius:2.4cqw;padding:2cqw;aspect-ratio:1;display:grid;place-items:center}
+.ccqr svg{width:100%;height:auto;display:block}
+.ccnoqr{font:700 2.6cqw/1.4 "Noto Sans JP",sans-serif;color:#4b5f72;text-align:center}
+.ccbinfo .ccref{display:block;margin:.6cqw 0 2.4cqw;font:800 3.6cqw/1.2 "Montserrat",sans-serif;word-break:break-all}
+.ccbinfo p{margin:0 0 2.6cqw;font:500 2.35cqw/1.55 "Noto Sans JP",sans-serif;color:#0A4369}
+.ccorg{font:700 2.2cqw/1.5 "Noto Sans JP",sans-serif;color:#4b5f72}
+.ccbar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cctabs,.ccbtabs{display:inline-grid;grid-template-columns:1fr 1fr;border:1.5px solid #0A4369;border-radius:999px;padding:3px;background:#fff}
+.cctabs button,.ccbtabs button{border:0;background:transparent;border-radius:999px;padding:7px 18px;font:700 13px "Noto Sans JP",sans-serif;color:#0A4369;cursor:pointer}
+.cctabs button.on,.ccbtabs button.on{background:#F6BB60;color:#0A4369}
+.ccdl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.ccdl dt{color:#4b5f72;font-size:13px}.ccdl dd{margin:0}
+/* 拡大表示：縦持ちのスマホではカードを横向きに回して画面いっぱいに */
+.ccover{position:fixed;inset:0;z-index:1000;background:rgba(255,250,240,.97);display:grid;place-items:center;padding:18px}
+.ccover .ccbig{position:fixed;left:50%;top:50%;width:min(94vw,calc(80svh*1.586));transform:translate(-50%,-50%)}
+.ccover .ccard{cursor:pointer}
+.ccclose{position:fixed;top:12px;right:14px;width:44px;height:44px;border-radius:50%;border:1.5px solid #0A4369;background:#fff;color:#0A4369;font:700 22px/1 sans-serif;cursor:pointer;z-index:2}
+.ccbtabs{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2}
+@media (orientation:portrait) and (max-width:700px){
+  .ccover .ccbig{width:min(calc(100svh - 150px),calc(92vw*1.586));transform:translate(-50%,-50%) rotate(90deg)}
+}
+@media(max-width:700px){.ccstage{width:min(100%,calc((100svh - 260px)*1.586))}}
