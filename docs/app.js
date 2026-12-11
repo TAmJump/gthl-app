@@ -412,7 +412,8 @@ async function renderLineRegister(q) {
     <div class="vcard">
       <form id="lf" class="stack">
         <label class="f">氏名<input type="text" name="name" required value="${esc(pend.display_name || '')}"></label>
-        <label class="f">ふりがな<input type="text" name="name_kana"></label>
+        <label class="f">ふりがな<input type="text" name="name_kana" required pattern="[ぁ-んァ-ヶー・　 ]+" title="ひらがな・カタカナで入力"></label>
+        <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" required placeholder="OSHITA JIN" autocapitalize="characters" autocomplete="off" pattern="[A-Za-z][A-Za-z '\-.]*" title="ローマ字で入力（例：OSHITA JIN）"></label>
         <div class="grid2"><label class="f">生年月日<input type="date" name="birthdate"></label><label class="f">電話番号<input type="tel" name="phone"></label></div>
         <label class="f">メールアドレス（任意）<input type="email" name="email" autocomplete="email"></label>
         <label class="ck"><input type="checkbox" id="agree" name="agree" disabled required> <span id="agreelbl"><button type="button" class="linkish" id="readterms">利用規約・プライバシーポリシーを読む</button>（読むと同意できます）</span></label>
@@ -461,7 +462,8 @@ function renderAuth(mode) {
       ${mode === 'register' ? `
       <form id="f" class="stack">
         <label class="f">氏名<input type="text" name="name" required autocomplete="name"></label>
-        <label class="f">ふりがな（任意）<input type="text" name="name_kana"></label>
+        <label class="f">ふりがな<input type="text" name="name_kana" required pattern="[ぁ-んァ-ヶー・　 ]+" title="ひらがな・カタカナで入力"></label>
+        <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" required placeholder="OSHITA JIN" autocapitalize="characters" autocomplete="off" pattern="[A-Za-z][A-Za-z '\-.]*" title="ローマ字で入力（例：OSHITA JIN）"></label>
         <div class="grid2">
           <label class="f">生年月日（任意）<input type="date" name="birthdate"></label>
           <label class="f">電話番号（任意）<input type="tel" name="phone" autocomplete="tel"></label>
@@ -583,6 +585,18 @@ function kanaRoman(k) {
   return out.replace(/oo|ou/g, 'o').replace(/uu/g, 'u').replace(/\s+/g, ' ').trim().toUpperCase();
 }
 const romanOf = (m) => (m && (m.name_roman || kanaRoman(m.name_kana))) || '';
+// ふりがなを入れると、ローマ字欄が手で直されていなければ候補を入れる。ローマ字は大文字にそろえる
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!t || !t.form) return;
+  if (t.name === 'name_kana') {
+    const r = t.form.querySelector('input[name=name_roman]');
+    if (r && !r.dataset.touched) r.value = kanaRoman(t.value);
+  } else if (t.name === 'name_roman') {
+    t.dataset.touched = '1';
+    const p = t.selectionStart; t.value = t.value.toUpperCase(); try { t.setSelectionRange(p, p); } catch {}
+  }
+});
 
 // ---------------- 証明書カード（ID-1カード比率 85.6:54 ≒ 1.586:1） ----------------
 // 公的カードに似せない：写真・ICチップ・公的機関名は入れない
@@ -1005,8 +1019,8 @@ async function renderAccount() {
       <h3>登録情報</h3>
       <div class="small muted">会員ID ${esc(m.id)}／${esc(m.email)}</div>
       <label class="f">氏名<input type="text" name="name" value="${esc(m.name)}" required></label>
-      <label class="f">ふりがな<input type="text" name="name_kana" value="${esc(m.name_kana)}"></label>
-      <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" value="${esc(m.name_roman || '')}" placeholder="OSHITA JIN" autocapitalize="characters" pattern="[A-Za-z '\-.]*"></label>
+      <label class="f">ふりがな<input type="text" name="name_kana" required pattern="[ぁ-んァ-ヶー・　 ]+" title="ひらがな・カタカナで入力" value="${esc(m.name_kana)}"></label>
+      <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" required value="${esc(m.name_roman || kanaRoman(m.name_kana))}" placeholder="OSHITA JIN" autocapitalize="characters" autocomplete="off" pattern="[A-Za-z][A-Za-z '\-.]*" title="ローマ字で入力（例：OSHITA JIN）"></label>
       <div class="grid2"><label class="f">生年月日<input type="date" name="birthdate" value="${esc(m.birthdate)}"></label><label class="f">電話番号<input type="tel" name="phone" value="${esc(m.phone)}"></label></div>
       <label class="f">住所<input type="text" name="address" value="${esc(m.address)}"></label>
       <label class="f">緊急連絡先<input type="text" name="emergency" value="${esc(m.emergency)}" placeholder="氏名・続柄・電話番号"></label>

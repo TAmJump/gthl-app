@@ -164,6 +164,19 @@ async function auth(env, req, roles = null) {
   return row;
 }
 
+// ふりがな（ひらがな・カタカナ）とローマ字氏名（英大文字）は必須
+const KANA_RE = /^[\u3041-\u3096\u30a1-\u30f6ー・\s\u3000]+$/;
+const normRoman = (v) => String(v || '').replace(/\u3000/g, ' ').toUpperCase().replace(/[^A-Z '\-.]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+function needNames(b) {
+  const kana = str(b.name_kana, 80), roman = normRoman(b.name_roman);
+  if (!kana || !KANA_RE.test(kana)) throw new HttpError(400, 'ふりがなを、ひらがな・カタカナで入力してください');
+  if (!roman) throw new HttpError(400, '氏名のローマ字を入力してください');
+  return { kana, roman };
+}
+async function saveRoman(env, id, roman) {
+  try { await env.DB.prepare('UPDATE members SET name_roman = ? WHERE id = ?').bind(roman, id).run(); } catch (e) { /* 0005 未適用 */ }
+}
+
 const publicMember = (m) => ({
   id: m.id, email: String(m.email || '').startsWith('line:') ? '' : m.email, role: m.role, name: m.name, name_kana: m.name_kana, name_roman: m.name_roman || '', birthdate: m.birthdate,
   phone: m.phone, lang: m.lang, identity_status: m.identity_status, identity_method: m.identity_method,
@@ -186,6 +199,7 @@ route('POST', '/api/auth/register', async (env, req) => {
   if (password.length < 8 || !/[a-z]/.test(password) || !/[0-9]/.test(password))
     throw new HttpError(400, 'パスワードは英小文字と数字を含む8文字以上にしてください');
   if (!name) throw new HttpError(400, '氏名を入力してください');
+  const nm = needNames(b);
   if (b.consent !== CONSENT_VERSION) throw new HttpError(400, '利用規約・プライバシーポリシーへの同意が必要です');
   await rateLimit(env, 'reg:' + (req.headers.get('CF-Connecting-IP') || 'x'), 10, 60);
   const exists = await env.DB.prepare('SELECT id FROM members WHERE email = ?').bind(email).first();
@@ -196,8 +210,9 @@ route('POST', '/api/auth/register', async (env, req) => {
   await env.DB.prepare(
     `INSERT INTO members(id,email,pass_hash,pass_salt,name,name_kana,birthdate,phone,lang,consent_version,consent_at,created_at,updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
-  ).bind(id, email, hash, salt, name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja',
+  ).bind(id, email, hash, salt, name, nm.kana, str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja',
     CONSENT_VERSION, t, t, t).run();
+  await saveRoman(env, id, nm.roman);
   await recordConsent(env, id, CONSENT_VERSION, LANG_CODES.includes(b.lang) ? b.lang : 'ja', 'register');
   await audit(env, id, 'member.register', id);
   const m = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(id).first();
@@ -253,15 +268,12 @@ route('GET', '/api/me', async (env, req) => {
 route('PUT', '/api/me', async (env, req) => {
   const m = await auth(env, req);
   const b = await body(req);
+  const nm = needNames(b);
   await env.DB.prepare(
     `UPDATE members SET name=?, name_kana=?, birthdate=?, phone=?, lang=?, address_enc=?, emergency_enc=?, updated_at=? WHERE id=?`
-  ).bind(str(b.name, 80) || m.name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja',
+  ).bind(str(b.name, 80) || m.name, nm.kana, str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja',
     await seal(env, str(b.address, 300)), await seal(env, str(b.emergency, 300)), now(), m.id).run();
-  // ローマ字氏名（英大文字・スペース・ハイフン・アポストロフィのみ）。列の追加前でも他の項目は保存できるよう別に更新
-  if (b.name_roman !== undefined) {
-    const roman = String(b.name_roman || '').replace(/\u3000/g, ' ').toUpperCase().replace(/[^A-Z '\-.]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
-    try { await env.DB.prepare('UPDATE members SET name_roman = ? WHERE id = ?').bind(roman, m.id).run(); } catch (e) { /* 0005 未適用 */ }
-  }
+  await saveRoman(env, m.id, nm.roman);
   await audit(env, m.id, 'member.update', m.id);
   return json({ ok: true });
 });
@@ -944,6 +956,7 @@ route('POST', '/api/auth/line/register', async (env, req) => {
   const b = await body(req);
   const name = str(b.name, 80);
   if (!name) throw new HttpError(400, '氏名を入力してください');
+  const nm = needNames(b);
   if (b.consent !== CONSENT_VERSION) throw new HttpError(400, '利用規約・プライバシーポリシーへの同意が必要です');
   let email = str(b.email, 200).toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'メールアドレスを確認してください');
@@ -956,13 +969,14 @@ route('POST', '/api/auth/line/register', async (env, req) => {
   if (!email) email = 'line:' + id.toLowerCase();
   await env.DB.batch([
     env.DB.prepare(`INSERT INTO members(id,email,pass_hash,pass_salt,name,name_kana,birthdate,phone,lang,consent_version,consent_at,created_at,updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, email, '', '', name, str(b.name_kana, 80), str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja', CONSENT_VERSION, t, t, t),
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, email, '', '', name, nm.kana, str(b.birthdate, 10), str(b.phone, 20), LANG_CODES.includes(b.lang) ? b.lang : 'ja', CONSENT_VERSION, t, t, t),
     env.DB.prepare('INSERT INTO line_identities(sub_hash,member_id,linked_at) VALUES (?,?,?)').bind(row.sub_hash, id, t),
     env.DB.prepare('DELETE FROM line_pending WHERE token_hash = ?').bind(row.token_hash),
   ]);
   await recordConsent(env, id, CONSENT_VERSION, LANG_CODES.includes(b.lang) ? b.lang : 'ja', 'register_line');
   await audit(env, id, 'member.register_line', id);
   await dropCurrentSession(env, req);
+  await saveRoman(env, id, nm.roman);
   const token = await createSession(env, id);
   const h = new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   h.append('Set-Cookie', cookieOf(COOKIE, token, SESSION_DAYS * 86400));
