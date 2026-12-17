@@ -415,7 +415,7 @@ async function renderLineRegister(q) {
         <label class="f">氏名<input type="text" name="name" required value="${esc(pend.display_name || '')}"></label>
         <fieldset class="f natf"><legend>国籍</legend><div class="natopts"><label class="ck"><input type="radio" name="nationality" value="JP" required> 日本</label><label class="ck"><input type="radio" name="nationality" value="OTHER" required> 日本以外</label></div><small class="muted natnote">ふりがなは、氏名に漢字がある場合に必要。ローマ字はパスポートと同じ表記で</small></fieldset>
         <label class="f">ふりがな<span class="optmk">（任意）</span><input type="text" name="name_kana" required pattern="[ぁ-んァ-ヶー・　 ]+" title="ひらがな・カタカナで入力"></label>
-        <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" required placeholder="OSHITA JIN" autocapitalize="characters" autocomplete="off" pattern="[A-Za-z][A-Za-z '\-.]*" title="ローマ字で入力（例：OSHITA JIN）"></label>
+        <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" required placeholder="YAMADA TARO" autocapitalize="characters" autocomplete="off" pattern="[A-Za-z][A-Za-z '\-.]*" title="ローマ字で入力（例：YAMADA TARO）"></label>
         <div class="grid2"><label class="f">生年月日<input type="date" name="birthdate"></label><label class="f">電話番号<input type="tel" name="phone"></label></div>
         <label class="f">メールアドレス（任意）<input type="email" name="email" autocomplete="email"></label>
         <label class="ck"><input type="checkbox" id="agree" name="agree" disabled required> <span id="agreelbl"><button type="button" class="linkish" id="readterms">利用規約・プライバシーポリシーを読む</button>（読むと同意できます）</span></label>
@@ -466,7 +466,7 @@ function renderAuth(mode) {
         <label class="f">氏名<input type="text" name="name" required autocomplete="name"></label>
         <fieldset class="f natf"><legend>国籍</legend><div class="natopts"><label class="ck"><input type="radio" name="nationality" value="JP" required> 日本</label><label class="ck"><input type="radio" name="nationality" value="OTHER" required> 日本以外</label></div><small class="muted natnote">ふりがなは、氏名に漢字がある場合に必要。ローマ字はパスポートと同じ表記で</small></fieldset>
         <label class="f">ふりがな<span class="optmk">（任意）</span><input type="text" name="name_kana" required pattern="[ぁ-んァ-ヶー・　 ]+" title="ひらがな・カタカナで入力"></label>
-        <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" required placeholder="OSHITA JIN" autocapitalize="characters" autocomplete="off" pattern="[A-Za-z][A-Za-z '\-.]*" title="ローマ字で入力（例：OSHITA JIN）"></label>
+        <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" required placeholder="YAMADA TARO" autocapitalize="characters" autocomplete="off" pattern="[A-Za-z][A-Za-z '\-.]*" title="ローマ字で入力（例：YAMADA TARO）"></label>
         <div class="grid2">
           <label class="f">生年月日（任意）<input type="date" name="birthdate"></label>
           <label class="f">電話番号（任意）<input type="tel" name="phone" autocomplete="tel"></label>
@@ -571,7 +571,7 @@ function qrSvg(text) {
   return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
 }
 
-// ふりがな → ローマ字（ヘボン式・パスポート表記に近い形。長音は省略）。例：おおした じん → OSHITA JIN
+// ふりがな → ローマ字（ヘボン式・パスポート表記に近い形。長音は省略）。例：やまだ たろう → YAMADA TARO
 function kanaRoman(k) {
   if (!k) return '';
   let s = String(k).replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/ー/g, '');
@@ -1121,7 +1121,7 @@ async function renderAccount() {
       <label class="f">氏名<input type="text" name="name" value="${esc(m.name)}" required></label>
       <fieldset class="f natf"><legend>国籍</legend><div class="natopts"><label class="ck"><input type="radio" name="nationality" value="JP" required ${m.nationality === 'JP' ? 'checked' : ''}> 日本</label><label class="ck"><input type="radio" name="nationality" value="OTHER" required ${m.nationality === 'OTHER' ? 'checked' : ''}> 日本以外</label></div><small class="muted natnote">ふりがなは、氏名に漢字がある場合に必要。ローマ字はパスポートと同じ表記で</small></fieldset>
         <label class="f">ふりがな<span class="optmk">（任意）</span><input type="text" name="name_kana" required pattern="[ぁ-んァ-ヶー・　 ]+" title="ひらがな・カタカナで入力" value="${esc(m.name_kana)}"></label>
-      <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" required value="${esc(m.name_roman || kanaRoman(m.name_kana))}" placeholder="OSHITA JIN" autocapitalize="characters" autocomplete="off" pattern="[A-Za-z][A-Za-z '\-.]*" title="ローマ字で入力（例：OSHITA JIN）"></label>
+      <label class="f">氏名（ローマ字・姓 名の順）<input type="text" name="name_roman" required value="${esc(m.name_roman || kanaRoman(m.name_kana))}" placeholder="YAMADA TARO" autocapitalize="characters" autocomplete="off" pattern="[A-Za-z][A-Za-z '\-.]*" title="ローマ字で入力（例：YAMADA TARO）"></label>
       <div class="grid2"><label class="f">生年月日<input type="date" name="birthdate" value="${esc(m.birthdate)}"></label><label class="f">電話番号<input type="tel" name="phone" value="${esc(m.phone)}"></label></div>
       <label class="f">住所<input type="text" name="address" value="${esc(m.address)}"></label>
       <label class="f">緊急連絡先<input type="text" name="emergency" value="${esc(m.emergency)}" placeholder="氏名・続柄・電話番号"></label>
