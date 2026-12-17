@@ -316,6 +316,8 @@ route('POST', '/api/me/withdraw', async (env, req) => {
   await env.DB.prepare(`UPDATE certificates SET revoked_at=? WHERE member_id=? AND revoked_at IS NULL`).bind(now(), m.id).run();
   await env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(m.id).run();
   await env.DB.prepare('DELETE FROM line_identities WHERE member_id = ?').bind(m.id).run();
+  // 家財の意思登録は撤回の版を追加（記録は残す）
+  try { const le = await estateLatest(env, m.id); if (le && le.status !== 'REVOKED') await estateAdd(env, m.id, 'REVOKED', JSON.parse((await open(env, le.data_enc)) || '{}')); } catch (e) { /* 0007 未適用 */ }
   await audit(env, m.id, 'member.withdraw', m.id);
   return json({ ok: true }, 200, { 'Set-Cookie': cookieOf(COOKIE, '', 0) });
 });
@@ -794,6 +796,67 @@ route('GET', '/api/admin/staff', async (env, req) => {
 });
 
 
+
+// ---------- 家財・残置物の事前意思登録（UNKNOWN. 連携の前段。意思の記録のみで処分権限は発生しない） ----------
+const ESTATE = {
+  tenure: ['own', 'rent', 'other'],
+  triggers: ['self', 'move', 'facility', 'death'],
+  methods: ['sell_each', 'sell_all', 'family', 'donate', 'dispose', 'undecided'],
+  exclude: ['keepsake', 'photo', 'cash', 'bankbook', 'seal', 'docs', 'will', 'personal', 'third'],
+};
+const pick = (v, list) => (Array.isArray(v) ? v : []).filter((x) => list.includes(x)).slice(0, list.length);
+function estateData(b) {
+  const d = {
+    tenure: ESTATE.tenure.includes(b.tenure) ? b.tenure : '',
+    cohabit: str(b.cohabit, 300), manager: str(b.manager, 300), key_holder: str(b.key_holder, 300), third_party: str(b.third_party, 1000),
+    triggers: pick(b.triggers, ESTATE.triggers), methods: pick(b.methods, ESTATE.methods), auction_ok: !!b.auction_ok,
+    exclude: pick(b.exclude, ESTATE.exclude), exclude_note: str(b.exclude_note, 2000), keep_items: str(b.keep_items, 2000),
+    settle_to: str(b.settle_to, 1000), supporter: str(b.supporter, 300), consult: !!b.consult, note: str(b.note, 2000),
+  };
+  if (!d.tenure) throw new HttpError(400, '住まいの種類を選んでください');
+  if (!d.triggers.length) throw new HttpError(400, 'どんなときに整理を始めたいかを選んでください');
+  if (!d.methods.length) throw new HttpError(400, '家財の扱い方を選んでください（未定でもかまいません）');
+  return d;
+}
+async function estateLatest(env, memberId) {
+  return env.DB.prepare('SELECT * FROM estate_intents WHERE member_id = ? ORDER BY version DESC LIMIT 1').bind(memberId).first();
+}
+async function estateAdd(env, memberId, status, data) {
+  const last = await estateLatest(env, memberId);
+  const version = (last ? last.version : 0) + 1;
+  await env.DB.prepare('INSERT INTO estate_intents(id,member_id,version,status,data_enc,created_at) VALUES (?,?,?,?,?,?)')
+    .bind(crypto.randomUUID(), memberId, version, status, await seal(env, JSON.stringify(data)), now()).run();
+  return version;
+}
+
+route('GET', '/api/estate', async (env, req) => {
+  const m = await auth(env, req);
+  const { results } = await env.DB.prepare('SELECT version, status, created_at FROM estate_intents WHERE member_id = ? ORDER BY version DESC LIMIT 30').bind(m.id).all();
+  const last = await estateLatest(env, m.id);
+  return json({
+    estate: last ? { version: last.version, status: last.status, created_at: last.created_at, data: JSON.parse((await open(env, last.data_enc)) || '{}') } : null,
+    history: results,
+  });
+});
+
+route('PUT', '/api/estate', async (env, req) => {
+  const m = await auth(env, req);
+  const b = await body(req);
+  const v = await estateAdd(env, m.id, 'RECORDED', estateData(b));
+  await audit(env, m.id, 'estate.record', m.id, { version: v });
+  return json({ ok: true, version: v });
+});
+
+// 撤回：内容を残したまま「撤回」の版を追加（以後、この意思は使わない）
+route('POST', '/api/estate/revoke', async (env, req) => {
+  const m = await auth(env, req);
+  const last = await estateLatest(env, m.id);
+  if (!last || last.status === 'REVOKED') throw new HttpError(409, '撤回できる登録がありません');
+  const v = await estateAdd(env, m.id, 'REVOKED', JSON.parse((await open(env, last.data_enc)) || '{}'));
+  await audit(env, m.id, 'estate.revoke', m.id, { version: v });
+  return json({ ok: true, version: v });
+});
+
 // ---------- 同意の記録（規約・プライバシーの版・言語・日時） ----------
 async function recordConsent(env, memberId, version, lang, via) {
   await env.DB.prepare('INSERT INTO consents(member_id, version, lang, via, at) VALUES (?,?,?,?,?)')
@@ -834,7 +897,7 @@ route('POST', '/api/line/webhook', async (env, req) => {
 const lineLoginOn = (env) => env.LINE_LOGIN_ENABLED !== 'off' && !!(env.LINE_LOGIN_CHANNEL_ID && env.LINE_LOGIN_CHANNEL_SECRET && env.SUB_PEPPER);
 const STATE_SEC = 600;          // ログイン開始〜戻りの猶予（10分）
 const PEND_SEC = 1800;          // LINE認証後〜会員登録完了の猶予（30分）
-const RETURN_ROUTES = ['home', 'support', 'cert', 'docs', 'account', 'contracts', 'pets', 'wishes', 'id', 'donate', 'admin'];
+const RETURN_ROUTES = ['home', 'support', 'cert', 'docs', 'account', 'contracts', 'pets', 'wishes', 'estate', 'id', 'donate', 'admin'];
 const UI_LOCALES = { ja: 'ja', en: 'en', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW', ko: 'ko', vi: 'vi', id: 'id', th: 'th' };
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const appUrl = (env) => (env.APP_URL || 'https://life.115en.com').replace(/\/$/, '');

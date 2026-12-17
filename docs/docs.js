@@ -185,6 +185,28 @@
       ${sign('飼い主')}`,
     },
     {
+      k: 'estate', t: '家財・残置物の事前意思登録書', who: '本人（意思の記録）', note: '「家財の意思登録」の内容を差し込む。契約・処分権限ではない',
+      html: (m, x) => {
+        const d = (x.estate && x.estate.data) || {}, T = x.ESTATE_TXT || {};
+        const lab = (k, v) => ((T[k] || []).find((a) => a[0] === v) || [, ''])[1];
+        const list = (k, arr) => (T[k] || []).map(([v, t]) => `${box((arr || []).includes(v))}${t}`).join('　');
+        return `<h1>家財・残置物の事前意思登録書</h1>
+      <p class="r">${today()}${x.estate ? `　第${x.estate.version}版` : ''}</p>
+      <p>私 ${val(m.name)} は、家財・残置物の扱いについて、次のとおり意思を記録します。これは意思の記録であり、契約・代理権・処分の権限を与えるものではありません。</p>
+      <table class="kv"><tr><th>会員番号</th><td>${val(m.id)}</td></tr><tr><th>住所</th><td>${val(m.address, 24)}</td></tr><tr><th>住まいの種類</th><td>${val(lab('tenure', d.tenure), 12)}</td></tr>
+      <tr><th>同居している人</th><td>${val(d.cohabit, 16)}</td></tr><tr><th>管理会社・家主</th><td>${val(d.manager, 16)}</td></tr><tr><th>鍵を預けている人</th><td>${val(d.key_holder, 16)}</td></tr><tr><th>他人の持ち物</th><td>${val(d.third_party, 24)}</td></tr></table>
+      <h2>整理を始めたいとき</h2><p>${list('triggers', d.triggers)}</p>
+      <h2>家財の扱い方</h2><p>${list('methods', d.methods)}</p>
+      <p>${box(d.auction_ok)}中身を公開しない一括売却も選択肢に入れてよい（実施は法務・許認可の確認後）</p>
+      <h2>売らずに残す物</h2><p>${list('exclude', d.exclude)}</p>
+      <table class="kv"><tr><th>残してほしい物・渡したい相手</th><td>${val(d.keep_items, 24)}</td></tr><tr><th>そのほか除外する物</th><td>${val(d.exclude_note, 24)}</td></tr>
+      <tr><th>売れたお金の受け取り先</th><td>${val(d.settle_to, 24)}</td></tr><tr><th>説明に同席してほしい人</th><td>${val(d.supporter, 16)}</td></tr></table>
+      <p>${box(d.consult)}専門家（弁護士・司法書士）への相談を希望する</p>
+      <p class="small">その時が来ても自動では処分しません。売却・処分は、本人確認と権限の確認、必要な契約（財産管理等委任・死後事務委任・遺言など）を経て行います。この意思はいつでも変更・撤回できます。</p>
+      ${sign('本人')}`;
+      },
+    },
+    {
       k: 'cancel', t: '解約申出書', who: '本人', note: 'いつでも解約できる。アプリから印刷して提出',
       html: (m) => `<h1>解約申出書</h1>
       <p class="r">${today()}</p>

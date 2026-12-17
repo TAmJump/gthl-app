@@ -202,3 +202,15 @@ CREATE TABLE IF NOT EXISTS line_webhook_events (
 -- ALTER TABLE members ADD COLUMN name_roman TEXT;  （新規環境では migrations/0005_name_roman.sql を実行）
 -- 0006：国籍（JP／OTHER）
 -- ALTER TABLE members ADD COLUMN nationality TEXT;  （migrations/0006_nationality.sql）
+-- 家財・残置物の事前意思登録（GOTOLIFE × UNKNOWN. 仕様 L01/L02）
+-- 意思の記録であり、処分権限は発生しない。保存のたびに新しい版を追加（上書きしない）。内容は DATA_KEY で暗号化
+CREATE TABLE IF NOT EXISTS estate_intents (
+  id TEXT PRIMARY KEY,
+  member_id TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  status TEXT NOT NULL,          -- RECORDED / REVOKED
+  data_enc TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE(member_id, version)
+);
+CREATE INDEX IF NOT EXISTS idx_estate_member ON estate_intents(member_id, version);

@@ -939,3 +939,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.01em}
 .natnote{display:block;margin-top:4px;font-size:12px}
 .optmk{display:none;font-size:12px;color:#4b5f72;margin-left:4px}
 label.f.opt .optmk{display:inline}
+
+/* 家財の意思登録（2026-12-17） */
+.chkrow{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-weight:400}
+.chkrow .ck{display:inline-flex;align-items:center;gap:6px}

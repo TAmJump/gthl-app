@@ -117,9 +117,9 @@ const FIELD_ICON = ['04', '03', '05', '06', '07', '13', '15', '17', '16', '14', 
 const hueOf = (i) => i;
 const pict = (file, c, cls = '') => `<img class="pict pi ${cls}" src="img/icons/${file}.png" alt="">`;
 const fieldPict = (f, cls = '') => { const i = FIELDS.indexOf(f); return i < 0 ? '' : pict(FIELD_ICON[i], i, cls); };
-const PAGE_PICT = { cert: ['08', 0], support: ['21', 0], pets: ['24', 0], wishes: ['16', 0], contracts: ['14', 0], donate: ['17', 0], account: ['12', 0], menu: ['06', 0] };
+const PAGE_PICT = { cert: ['08', 0], support: ['21', 0], pets: ['24', 0], wishes: ['16', 0], estate: ['05', 0], contracts: ['14', 0], donate: ['17', 0], account: ['12', 0], menu: ['06', 0] };
 const PAGE = { cert: ['01', 'cert', 'var(--coral-soft)'], support: ['02', 'support', 'var(--teal-soft)'], pets: ['03', 'pets', 'var(--plum-soft)'],
-  wishes: ['04', 'wishes', 'var(--gold-soft)'], contracts: ['05', 'contracts', 'var(--teal-soft)'], donate: ['06', 'donate', 'var(--rose-soft)'],
+  wishes: ['04', 'wishes', 'var(--gold-soft)'], estate: ['04', 'estate', 'var(--gold-soft)'], contracts: ['05', 'contracts', 'var(--teal-soft)'], donate: ['06', 'donate', 'var(--rose-soft)'],
   account: ['07', '', ''], menu: ['', '', ''] };
 let currentKey = 'home';
 const head = (eyebrow, title, lead = '') => {
@@ -308,6 +308,7 @@ function renderLanding() {
         <div class="wide">
           <a href="id.html">${MI.id.replace('<svg', '<svg style="width:44px;height:44px;stroke:#0A4369;fill:none;stroke-width:2;flex:none"')}<div><b>GotoLink ID</b><br><span>一人に一つのID。本人確認・証明書・緊急連絡をつなぐ &rarr;</span></div></a>
           <a href="pet.html">${MI.pet.replace('<svg', '<svg style="width:44px;height:44px;stroke:#0A4369;fill:none;stroke-width:2;flex:none"')}<div><b>GotoLink ANIMAL</b><br><span>飼い主に何かあったときのペットの行き先 &rarr;</span></div></a>
+          <a href="#/estate"><img src="img/icons/05.png" alt="" style="width:44px;height:44px;flex:none"><div><b>家財の承継</b><br><span>転居・施設入居・もしものときの家財の行き先を事前に記録。売却の場（UNKNOWN.・仮称）は準備中 &rarr;</span></div></a>
         </div>
       </div>
     </div>
@@ -928,8 +929,82 @@ async function renderWishes() {
   <div class="card row" style="margin-top:18px;justify-content:space-between">
     <div><b>死後事務委任契約</b><div class="small muted">葬儀・届出・住まいの整理などの実行には個別の契約が必要</div></div>
     <a class="btn ghost" href="#/support">相談する</a>
+  </div>
+  <div class="card row" style="margin-top:12px;justify-content:space-between">
+    <div><b>家財・残置物の事前意思登録</b><div class="small muted">転居・施設入居・もしものときの家財の行き先を、事前に記録</div></div>
+    <a class="btn ghost" href="#/estate">登録する</a>
   </div>`;
   bindSubmit($('#wf'), async (o) => { await api('/api/wishes', { method: 'PUT', body: o }); toast('保存済み'); renderWishes(); });
+}
+
+
+// ---------------- 家財・残置物の事前意思登録（UNKNOWN. 連携の前段） ----------------
+const ESTATE_TXT = {
+  tenure: [['own', '持ち家'], ['rent', '賃貸'], ['other', 'その他（施設・同居など）']],
+  triggers: [['self', '本人が依頼したとき'], ['move', '転居するとき'], ['facility', '施設に入居するとき'], ['death', '亡くなったとき']],
+  methods: [['sell_each', '個別に売却'], ['sell_all', 'まとめて売却'], ['family', '親族に引き渡す'], ['donate', '寄贈する'], ['dispose', '適法に処分する'], ['undecided', '未定']],
+  exclude: [['keepsake', '形見'], ['photo', '写真'], ['cash', '現金'], ['bankbook', '通帳・カード'], ['seal', '印鑑'], ['docs', '重要書類'], ['will', '遺言書'], ['personal', '個人情報が分かる物'], ['third', '他人の持ち物']],
+};
+async function renderEstate() {
+  const r = await api('/api/estate');
+  const e = r.estate, x = (e && e.data) || {};
+  const live = e && e.status === 'RECORDED';
+  const ck = (name, list, cur) => list.map(([v, t]) => `<label class="ck"><input type="checkbox" name="${name}" value="${v}" ${(cur || []).includes(v) ? 'checked' : ''}> ${t}</label>`).join('');
+  const rd = (name, list, cur) => list.map(([v, t]) => `<label class="ck"><input type="radio" name="${name}" value="${v}" required ${cur === v ? 'checked' : ''}> ${t}</label>`).join('');
+  view.innerHTML = `
+  ${head('Estate', '家財の意思登録', '転居・施設入居・もしものときに、家財をどうしてほしいかを前もって記録します。登録は無料。')}
+  <div class="note" style="margin-bottom:18px">この登録は本人の意思の記録で、契約や処分の権限ではありません。実際の売却・処分には、そのときの本人確認と権限の確認、必要な契約が要ります。登録の有無で身元保証・生活支援の条件は変わりません。いつでも変更・撤回できます。</div>
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="small muted">${e ? `第${e.version}版　${dt(e.created_at)}　<span class="pill ${live ? 'ok' : ''}">${live ? '登録中' : '撤回済み'}</span>` : '未登録'}</span>${live ? '<button class="btn sm ghost" id="erevoke" type="button">登録を撤回する</button>' : ''}</div>
+  <form id="ef" class="grid2">
+    <div class="card stack">
+      <h3>住まい</h3>
+      <div class="f">住まいの種類<div class="chkrow">${rd('tenure', ESTATE_TXT.tenure, x.tenure)}</div></div>
+      <label class="f">同居している人（任意）<input type="text" name="cohabit" value="${esc(x.cohabit)}" placeholder="例：なし／妹（同居）"></label>
+      <label class="f">管理会社・家主（任意）<input type="text" name="manager" value="${esc(x.manager)}"></label>
+      <label class="f">鍵を預けている人（任意）<input type="text" name="key_holder" value="${esc(x.key_holder)}"></label>
+      <label class="f">家の中にある他人の持ち物（任意）<textarea name="third_party" placeholder="例：レンタル品、預かり物、会社の備品">${esc(x.third_party)}</textarea></label>
+      <p class="small muted" style="margin:0">住所は「アカウント」の住所を使います。</p>
+    </div>
+    <div class="card stack">
+      <h3>いつ・どうするか</h3>
+      <div class="f">整理を始めたいとき（複数可）<div class="chkrow">${ck('triggers', ESTATE_TXT.triggers, x.triggers)}</div><small class="muted">その時が来ても自動では処分しません。本人または権限のある人の確認を経て始めます。</small></div>
+      <div class="f">家財の扱い方（複数可）<div class="chkrow">${ck('methods', ESTATE_TXT.methods, x.methods)}</div></div>
+      <label class="ck"><input type="checkbox" name="auction_ok" ${x.auction_ok ? 'checked' : ''}> 中身を公開しない一括売却（UNKNOWN.・準備中）も選択肢に入れてよい</label>
+      <small class="muted">一括売却の場は準備中。法務・許認可の確認が済むまで受付しません。</small>
+    </div>
+    <div class="card stack">
+      <h3>売らずに残す物</h3>
+      <div class="f">必ず別にしてほしい物（複数可）<div class="chkrow">${ck('exclude', ESTATE_TXT.exclude, x.exclude)}</div></div>
+      <label class="f">残してほしい物・渡したい相手（任意）<textarea name="keep_items" placeholder="例：祖父の時計 → 長男へ">${esc(x.keep_items)}</textarea></label>
+      <label class="f">そのほか除外してほしい物（任意）<textarea name="exclude_note">${esc(x.exclude_note)}</textarea></label>
+    </div>
+    <div class="card stack">
+      <h3>お金と相談</h3>
+      <label class="f">売れたお金の受け取り先（任意）<textarea name="settle_to" placeholder="例：本人の口座／相続人へ（口座番号は書かない）">${esc(x.settle_to)}</textarea></label>
+      <label class="f">一緒に説明を聞いてほしい人（任意）<input type="text" name="supporter" value="${esc(x.supporter)}" placeholder="例：長女・ケアマネジャー"></label>
+      <label class="ck"><input type="checkbox" name="consult" ${x.consult ? 'checked' : ''}> 専門家（弁護士・司法書士）への相談を希望する</label>
+      <label class="f">伝えたいこと（任意）<textarea name="note">${esc(x.note)}</textarea></label>
+    </div>
+    <div class="card row" style="grid-column:1/-1;justify-content:space-between">
+      <span class="small muted">保存するたびに新しい版として記録します。口座番号・暗証番号は書かないでください。</span>
+      <div class="row"><a class="btn ghost" href="#/docs/estate">登録書を印刷</a><button class="btn coral" type="submit">${live ? '変更を保存' : '登録する'}</button></div>
+    </div>
+  </form>
+  ${r.history && r.history.length ? `<div class="card" style="margin-top:18px"><h3 style="margin-bottom:8px">登録の履歴</h3><table class="t"><tr><th>版</th><th>日時</th><th>状態</th></tr>${r.history.map((h) => `<tr><td class="latin">第${h.version}版</td><td>${dt(h.created_at)}</td><td>${h.status === 'REVOKED' ? '<span class="pill">撤回</span>' : '<span class="pill ok">登録</span>'}</td></tr>`).join('')}</table></div>` : ''}`;
+  const f = $('#ef');
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(f), o = {};
+    ['tenure', 'cohabit', 'manager', 'key_holder', 'third_party', 'exclude_note', 'keep_items', 'settle_to', 'supporter', 'note'].forEach((k) => (o[k] = fd.get(k) || ''));
+    ['triggers', 'methods', 'exclude'].forEach((k) => (o[k] = fd.getAll(k)));
+    o.auction_ok = !!fd.get('auction_ok'); o.consult = !!fd.get('consult');
+    try { await api('/api/estate', { method: 'PUT', body: o }); toast('保存済み'); renderEstate(); } catch (err) { toast(err.message); }
+  });
+  const rv = $('#erevoke');
+  if (rv) rv.onclick = async () => {
+    if (!confirm('家財の意思登録を撤回しますか。記録は履歴に残ります。')) return;
+    try { await api('/api/estate/revoke', { method: 'POST' }); toast('撤回済み'); renderEstate(); } catch (err) { toast(err.message); }
+  };
 }
 
 // ---------------- 契約の管理 ----------------
@@ -972,6 +1047,7 @@ async function renderDocs() {
   const [mine, w, p, c] = await Promise.all([
     api('/api/me'), api('/api/wishes').catch(() => ({})), api('/api/pets').catch(() => ({})), api('/api/certificates').catch(() => ({ certificates: [] })),
   ]);
+  const es = doc.k === 'estate' ? await api('/api/estate').catch(() => ({})) : {};
   me = mine.member;
   const cert = (c.certificates || []).find((x) => !x.revoked_at && Date.parse(x.expires_at) > Date.now());
   let cardHtml = '';
@@ -988,7 +1064,7 @@ async function renderDocs() {
   }
   view.innerHTML = `<div class="doctool"><a class="btn ghost" href="#/docs">← 書類の一覧</a><span class="small muted">下線の空欄は書き込めます（保存はされません）</span><button class="btn coral" id="print">印刷・PDF保存</button></div>
   ${cardHtml}
-  <article class="paper" data-gl-skip>${doc.html(me, { wishes: w.wishes, pets: p.pets, cert })}${G.draftNote}</article>`;
+  <article class="paper" data-gl-skip>${doc.html(me, { wishes: w.wishes, pets: p.pets, cert, estate: es.estate, ESTATE_TXT })}${G.draftNote}</article>`;
   $('#print').onclick = () => window.print();
   if (cardHtml) bindCertCard(view);
 }
@@ -1090,6 +1166,7 @@ function renderMenu() {
     <a class="tile t-c gold" href="#/demo"><span class="k">DEMO</span><h3>デモ</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('06', 0, 'lg')}</span></a>
     <a class="tile t-c plum" href="#/pets"><span class="k">03</span><h3>マイペット</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('24', 0, 'lg')}</span></a>
     <a class="tile t-c gold" href="#/docs"><span class="k">DOC</span><h3>書類</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('14', 0, 'lg')}</span></a>
+    <a class="tile t-c gold" href="#/estate"><span class="k">ESTATE</span><h3>家財の意思登録</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('05', 0, 'lg')}</span></a>
     <a class="tile t-c paper" href="#/contracts"><span class="k">05</span><h3>契約の管理</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('14', 1, 'lg')}</span></a>
     <a class="tile t-c rose" href="#/donate"><span class="k">06</span><h3>活動を支援</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('17', 0, 'lg')}</span></a>
     <a class="tile t-c gold" href="#/account"><span class="k">07</span><h3>アカウント</h3><span class="go">${icon('arrow')}</span><span class="badge">${pict('12', 3, 'lg')}</span></a>
@@ -1145,7 +1222,7 @@ async function renderMyId() {
 }
 
 // ---------------- ルーター ----------------
-const ROUTES = { docs: renderDocs, id: renderMyId, home: renderHome, cert: renderCert, support: renderSupport, pets: renderPets, wishes: renderWishes, contracts: renderContracts, donate: renderDonate, account: renderAccount, menu: renderMenu };
+const ROUTES = { docs: renderDocs, id: renderMyId, home: renderHome, cert: renderCert, support: renderSupport, pets: renderPets, wishes: renderWishes, estate: renderEstate, contracts: renderContracts, donate: renderDonate, account: renderAccount, menu: renderMenu };
 
 // 規約・プライバシーの版が改定されたら、ログイン中の会員に再同意を求める（同意の版・言語・日時を記録）
 let consentChecked = false;
